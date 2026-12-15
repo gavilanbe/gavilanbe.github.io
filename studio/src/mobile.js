@@ -94,8 +94,8 @@ export function createPortable({icon,run,read,save,dialog,boot,tune,toast,burst,
  }
  function menu(){
   dialog(`<section class="pOptions">
-   <h2 id="modalName">${icon('pocket')} Portátil</h2>
-   <div class="pPages">${[['catalog','grid','Catálogo'],['favs','heart','Favoritos'],['room','home','Habitación'],['shelf','shelf','Estantería'],['unit','pad','Sobremesa'],['pocket','pocket','ORBIT 3D']].map(([a,k,n])=>'<button data-page="'+a+'">'+icon(k)+n+'</button>').join('')}</div>
+   <h2 id="modalName">${icon('pocket')} Portátil${boot.mode.lite?' · Modo ligero':''}</h2>
+   <div class="pPages">${[['catalog','grid','Catálogo'],['favs','heart','Favoritos'],['room','home','Habitación'],['shelf','shelf','Estantería'],['unit','pad','Sobremesa'],['pocket','pocket','ORBIT 3D']].filter(([a])=>!boot.mode.lite||['catalog','favs','room','shelf'].includes(a)).map(([a,k,n])=>'<button data-page="'+a+'">'+icon(k)+n+'</button>').join('')}</div>
    <div class="pPaint" role="group" aria-label="Color de la carcasa"><strong>Carcasa</strong>${paint.map(([name,c],i)=>'<button data-paint="'+i+'" style="--sw:'+c+'" aria-label="'+name+'" aria-pressed="'+(shade===i)+'"></button>').join('')}</div>
    <div class="pGuide"><p><b>← →</b> Cambia de cartucho o desliza la portada.</p><p><b>↑ ↓</b> Salta al primer juego de otro modelo.</p>
    <p><b>SELECT</b> Abre el catálogo. <b>START</b> Abre el juego.</p>
@@ -149,7 +149,8 @@ export function createPortable({icon,run,read,save,dialog,boot,tune,toast,burst,
   $('pName').classList.toggle('lengthy',g.caption.length>13)
   $('pName').classList.toggle('medium',g.caption.length>10&&g.caption.length<=13)
   $('pGenre').textContent=g.wip?'En desarrollo':g.genre+(g.type==='terminal'?' · Terminal':'')
-  if($('pImage').getAttribute('src')!==g.thumb)$('pBleed').src=$('pImage').src=g.thumb
+  const image=boot.mode.lite&&g.preview||g.thumb
+  if($('pImage').getAttribute('src')!==image)$('pBleed').src=$('pImage').src=image
   const verb=g.wip?'Ficha':g.type==='terminal'?'Terminal':g.kind==='juego'?'Jugar':'Abrir'
   $('pPlayLabel').textContent=verb
   screen.setAttribute('aria-label',verb+' · '+g.caption)

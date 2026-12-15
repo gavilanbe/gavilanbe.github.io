@@ -15,16 +15,18 @@ const mediaName=g=>g.wip?'En desarrollo':g.type==='terminal'?'Terminal':'Web'
 // La vitrina tiene desplazamiento nativo. Solo las piezas que entran en el
 // encuadre se montan en el segundo plano de dibujo. Cada una usa el molde
 // y la etiqueta del cartucho que vuela y se inserta en la sobremesa.
-function showcase(canvas,art,cover){
+function showcase(canvas,art,cover,refresh){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(20,1,1,12000)
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!window.G64Intro.economy,powerPreference:'low-power'})
  renderer.setClearColor(0,0)
- lightbox(renderer,scene)
+ if(!window.G64Intro.economy)lightbox(renderer,scene)
  const sky=new T.HemisphereLight(0xfff7f6,0xffd0b9,1.58)
  const lamp=new T.DirectionalLight(0xfff1de,1.94);lamp.position.set(-2,5,4)
  const edge=new T.DirectionalLight(0xb7d8ff,1.1);edge.position.set(1,2,-1)
  scene.add(sky,lamp,edge)
- const pool=[]
+ const pool=[gamePack(scene,art,true)]
+ let ready=false
+ renderer.compileAsync(scene,camera).catch(()=>{}).finally(()=>{ready=true;refresh()})
  let width=0,height=0
  function paint(cells,scroll,active,night){
   if(!canvas.clientWidth||!canvas.clientHeight)return
@@ -32,13 +34,15 @@ function showcase(canvas,art,cover){
    width=canvas.clientWidth;height=canvas.clientHeight
    camera.position.z=Math.max(1430,width*1.65)
    camera.aspect=width/height;camera.fov=360/Math.PI*Math.atan(height*.5/camera.position.z)
-   camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt(2350000/(width*height))))
+   camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt((window.G64Intro.economy?930000:1750000)/(width*height))))
    renderer.setSize(width,height,false)
   }
   scene.environmentIntensity=night?.34:.53
   sky.intensity=night?1.17:1.55;sky.color.set(night?0xcad3ff:0xfff5f2)
   lamp.color.set(night?0xf9cbff:0xffeddb)
   const visible=cells.filter(c=>c.y-scroll> -c.w*.56&&c.y-scroll<height+c.w*.56)
+  for(const item of visible)cover(item.game)
+  if(!ready)return
   const needed=new Set(visible.map(c=>c.game))
   const free=pool.filter(p=>!needed.has(p.game))
   for(const p of free)p.g.visible=false
@@ -46,7 +50,6 @@ function showcase(canvas,art,cover){
    const {y,x,w,game}=item,pos=y-scroll
    let pak=pool.find(p=>p.game===game)||free.pop()
    if(!pak){pak=gamePack(scene,art,true);pool.push(pak)}
-   cover(game)
    const {g,gloss}=pak
    pak.game=game;pak.print(game)
    const k=item.k,turn=item===active?k:0
@@ -68,8 +71,11 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
  let hoverTimer,hovered,goTo=false,filter='',onlyWeb=false,onlyLiked=false,active=null,shown=false,cells=[],list=[],paint,cols,raf=0,layout=true,last=0,pressStart=null
  const models=['',...Object.keys(editions)]
  function wood(){
- const grain=timber('#854028',5)
- wrap.style.setProperty('--grain','url('+grain.image.toDataURL('image/jpeg',.84)+')');grain.dispose()
+  const grain=timber('#854028',5)
+  grain.image.toBlob(blob=>{
+   if(blob)wrap.style.setProperty('--grain','url('+URL.createObjectURL(blob)+')')
+  },'image/jpeg',.84)
+  grain.dispose()
  }
  function drawModels(){
   const matching=games.filter(test)
@@ -176,7 +182,7 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
     '<span class="nameplate"><b>'+game.serial+'</b><span>'+esc(game.caption)+'</span></span></button>'
   }).join('')
   cells=[...grid.children].map((el,i)=>({el,i,game:list[i],mount:el.querySelector('.mold'),k:0,u:0,v:0}))
-  if(!paint)for(const c of cells)c.mount.innerHTML='<img alt="" src="'+c.game.thumb+'">'
+  if(!paint)for(const c of cells)c.mount.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+(c.game.preview||c.game.thumb)+'">'
   if(reset)scroll.scrollTop=0
   active=null;point(cells.find(c=>c.game===g)||cells[0]||null,false,true);update()
   $('noPaks').hidden=!!list.length
@@ -188,7 +194,10 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
   press($('shelfFav'),false);press($('shelfWeb'),false)
  }
  function show(game,id){
-  if(!paint)try{wood();paint=showcase(canvas,art,cover)}catch(e){console.warn('Carátulas planas',e)}
+  if(!paint)try{
+   paint=showcase(canvas,art,cover,queue)
+   requestAnimationFrame(wood)
+  }catch(e){console.warn('Carátulas planas',e)}
   if(id!==undefined){reset();filter=id;game=games.find(g=>g.model===id)}
   else if(game||!test(getCurrent())||filter&&getCurrent().model!==filter)reset()
   const target=game||getCurrent()

@@ -2,7 +2,7 @@ import {startScreen} from './start.js'
 import * as T from 'three'
 import {pi,vec,choice,rand,mat,unlit,node,box,ball,cylinder,wire,rod,panel,ground,glow,hoop,shadow,bulb,tex,label,bake,timber,star} from './kit.js'
 
-export function television(scene,art,pals,action){
+export function television(scene,art,pals,action,economy){
  const stand=node(scene,-.877,.008,-3.058),tv=node(stand,0,1.083,0),shell=node(tv)
  const ink=0x1e172c,edge=0x562035,brown=0xad542d,cream=0xffdb9c,walnut=mat(timber('#bb6032',4))
  const grey=0x4e4163,graphite=0x29233b,lavender=mat(0xc8bcdf,{roughness:.27,metalness:.18})
@@ -47,6 +47,13 @@ export function television(scene,art,pals,action){
  box(shell,0x453359,0,1.876,1.061,4.15,2.71,.301,.149,6)
  box(shell,mat(0x1e172c,{roughness:.194,metalness:.24}),0,1.876,1.095,4.085,2.637,.323,.161,6)
  const screen=tex(1024,640,()=>{})
+ // El tubo se actualiza durante el título. Evita reconstruir la pirámide de
+ // texturas en cada cuadro y vuelve a filtrarla al alejar la cámara.
+ function mipmaps(enabled){
+  screen.generateMipmaps=enabled
+  screen.minFilter=enabled?T.LinearMipmapLinearFilter:T.LinearFilter
+  screen.anisotropy=enabled?4:1
+ }
  const face=new T.PlaneGeometry(3.876,2.434,44,32),a=face.attributes.position
  for(let i=0;i<a.count;i++){
   const x=a.getX(i)/1.938,y=a.getY(i)/1.217
@@ -133,7 +140,7 @@ export function television(scene,art,pals,action){
   c.restore();screen.needsUpdate=true
  }
  return {target:vec(-.877,2.99,-1.53),
-  set(game,instant=false){mascot.visible=true;glowTube.color.set(game.edition.plastic).lerp(new T.Color(0xffffff),.38);halo.material.color.copy(glowTube.color);current=game;time=performance.now();mode=instant?'on':'flash';draw(game,instant?1:-1);lastPaint=-1},
+  set(game,instant=false){mipmaps(true);mascot.visible=true;glowTube.color.set(game.edition.plastic).lerp(new T.Color(0xffffff),.38);halo.material.color.copy(glowTube.color);current=game;time=performance.now();mode=instant?'on':'flash';draw(game,instant?1:-1);lastPaint=-1},
   off(){mode='off';draw(null,0)},redraw(){if(mode==='on'&&current)draw(current)},
   // Proyecta el tubo y la repisa desde la posición real de la cámara.
   placement(camera,width,height){
@@ -147,9 +154,9 @@ export function television(scene,art,pals,action){
    return {x:(l.x+r.x)/2,y:(l.y+r.y)/2,w:r.x-l.x,h:r.y-l.y,perch:{...perch,size:(base.y-perch.y)*2}}
   },
   land(){mascot.visible=true},
-  start(booting=false){mascot.visible=!booting;glowTube.color.set(0x77caff);halo.material.color.set(0x7bcfff);title??=startScreen();mode='title';started=performance.now()-(booting?1380:0);press=false;lastPaint=-100},
+  start(booting=false){mipmaps(false);mascot.visible=!booting;glowTube.color.set(0x77caff);halo.material.color.set(0x7bcfff);title??=startScreen();mode='title';started=performance.now()-(booting?1380:0);press=false;lastPaint=-100},
   animate(now,mx,my,quiet){
-   if(mode==='title'&&now-lastPaint>32){
+   if(mode==='title'&&now-lastPaint>(economy?48:32)){
     title(screen.image.getContext('2d'),quiet?2:(now-started)/1000,mx,my,press);screen.needsUpdate=true;lastPaint=now
    }
   },

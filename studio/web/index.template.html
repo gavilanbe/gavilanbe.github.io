@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="loading">
 <head>
   <meta charset="utf-8">
   <title>gavilanbe 64 · La habitación</title>
@@ -8,19 +8,16 @@
   <meta name="description" content="Elige un cartucho en la habitación de gavilanbe 64, mételo en la consola y juega.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%2326142f'/%3E%3Ctext x='32' y='47' text-anchor='middle' fill='%23ffcb41' font-family='Arial' font-weight='900' font-style='italic' font-size='43'%3E64%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="fonts/titan.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="interface.css">
-  <link rel="stylesheet" href="boot.css">
-  <link rel="stylesheet" href="mobile.css">
+  <!-- critical -->
 </head>
 <body class="atHome" data-room="room">
   <section id="powerOn" hidden aria-label="Encendido de gavilanbe 64">
+    <a class="bootLite" href="?lite" hidden>Modo ligero</a>
     <button class="bootSkip" type="button" aria-label="Saltar animación de encendido"><span>Saltar</span><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2v12l7-6zm7 0v12l7-6z"/></svg></button>
     <button class="bootSkip bootSound" type="button" aria-pressed="false" aria-label="Activar el sonido de inicio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4l6-5v16l-6-5H2z"/><path class="noSignal" d="m16 9 5 6m0-6-5 6"/><path class="signal" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
   </section>
-  <script src="boot.js"></script>
+  <!-- boot -->
+  <!-- skin -->
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
     <symbol id="planet" viewBox="0 0 56 48">
       <g transform="rotate(-29 28 24)">
@@ -199,7 +196,7 @@
     <div id="monitor"></div><div id="pending" hidden></div>
   </dialog>
   <div id="toast" role="status"></div>
-  <script src="catalog.js"></script>
-  <script src="orbit.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="orbit.js"></script>
 </body>
 </html>

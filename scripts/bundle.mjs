@@ -1,4 +1,4 @@
-// El arranque, la aplicación y las fuentes de la web son recursos independientes.
+// El encendido viaja con el HTML. La portátil puede funcionar sin el módulo 3D.
 // Se conserva data.js como script externo para poder añadir títulos sin recompilar.
 import {build,transform} from 'esbuild'
 import {createHash} from 'node:crypto'
@@ -21,26 +21,33 @@ const social=`<link rel="canonical" href="https://gavilanbe.github.io/">
 
 export async function artifacts(){
  const files=new Map()
- const script=async entry=>{
-  const result=await build({absWorkingDir:root,entryPoints:[entry],bundle:true,format:'iife',
+ const script=async (entry,format="iife")=>{
+  const result=await build({absWorkingDir:root,entryPoints:[entry],bundle:true,format,
    minify:true,target:'es2020',legalComments:'inline',alias:{three:'three-studio'},write:false})
   return result.outputFiles[0].text.replace(/[ \t]+$/gm,'')
  }
- const [boot,main,style,template]=await Promise.all([
-  script('studio/src/boot.js'),script('studio/entry.js'),
-  Promise.all(['style','interface','boot','mobile'].map(n=>read('studio/web/'+n+'.css'))),
+ const [boot,main,graphics,critical,style,template]=await Promise.all([
+  script('studio/src/boot.js'),script('studio/entry.js'),script('studio/graphics.js','esm'),
+  read('studio/web/boot.css'),
+  Promise.all(['style','interface','mobile'].map(n=>read('studio/web/'+n+'.css'))),
   read('studio/web/index.template.html')
  ])
  const sheet=(await transform(style.join('\n').replaceAll('url(fonts/', 'url(../../fonts/'),{loader:'css',minify:true,target:'es2020'})).code
- files.set('lib/collection/boot.js',boot)
+ const first=(await transform(critical,{loader:'css',minify:true,target:'es2020'})).code
+ const skin=url('lib/collection/screen.css',sheet)
+ const app=url('lib/collection/main.js',main)
+ files.set('lib/collection/graphics.js',graphics)
  files.set('lib/collection/main.js',main)
  files.set('lib/collection/screen.css',sheet)
  const html=template.replace(/<link rel="icon" [^\n]+/,social)
-  .replace(/<link rel="stylesheet" href="style.css">[\s\S]*?<link rel="stylesheet" href="mobile.css">/,
-    '<link rel="stylesheet" href="'+url('lib/collection/screen.css',sheet)+'">')
-  .replace('src="boot.js"', 'src="'+url('lib/collection/boot.js',boot)+'"')
+  .replace('<!-- critical -->',()=>`<link rel="preload" href="${skin}" as="style">
+  <link rel="preload" href="data.js" as="script">
+  <link rel="preload" href="${app}" as="script">
+  <style>${first}</style>`)
+  .replace('<!-- boot -->',()=>`<script data-graphics="${url('lib/collection/graphics.js',graphics)}">${boot}</script>`)
+  .replace('<!-- skin -->','<link rel="stylesheet" href="'+skin+'">')
   .replace('src="catalog.js"','src="data.js"')
-  .replace('src="orbit.js"','src="'+url('lib/collection/main.js',main)+'"')
+  .replace('src="orbit.js"','src="'+app+'"')
  files.set('index.html','<!-- Generado por scripts/bundle.mjs desde studio/web/index.template.html -->\n'+html)
  return files
 }

@@ -90,6 +90,7 @@ function portablePrint(c,game,img){
  c.fillText('64',775,50,90)
  c.restore()
 }
+let sharedGlaze
 export function gamePack(scene,art,display=false,portable=false){
  const g=node(scene),plastic=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.36,metalness:.065,clearcoat:.32,clearcoatRoughness:.29}),
   lip=mat(0xffffff,{roughness:.38}),bevel=mat(0xffffff,{roughness:.28,metalness:.2}),dark=mat(0xffffff,{roughness:.59}),
@@ -98,7 +99,10 @@ export function gamePack(scene,art,display=false,portable=false){
  // Placa serigrafiada del modelo y número en tinta clara.
  box(g,dark,0,.382,.123,.697,.156,.021,.01)
  box(g,0x211c35,0,.382,.136,.672,.139,.016,.008)
- const stamp=tex(576,116,()=>{})
+ // En la vitrina se ven hasta dos docenas de miniaturas a la vez.
+ // El cartucho de la mano y el visor conservan la impresión completa.
+ const printTexture=(w,h)=>display?tex(w/2,h/2,c=>c.scale(.5,.5)):tex(w,h,()=>{})
+ const stamp=printTexture(576,116)
  panel(g,unlit(stamp,{alphaTest:.45}),0,.382,.147,.664,.135)
  for(let s of [-1,1]){
   for(let i=0;i<4;i++){
@@ -113,9 +117,9 @@ export function gamePack(scene,art,display=false,portable=false){
  }
  box(g,dark,0,-.053,.116,1.005,.698,.03,.014)
  box(g,lip,0,-.053,.127,.985,.679,.013,.006)
- const sticker=tex(800,540,()=>{})
+ const sticker=printTexture(800,540)
  panel(g,unlit(sticker,{alphaTest:.46}),0,-.053,.136,.968,.653)
- const stripe=tex(512,320,(c,w,h)=>{
+ const stripe=sharedGlaze??=tex(512,320,(c,w,h)=>{
   const grad=c.createLinearGradient(0,0,w,h*.48)
   for(const [x,a] of [[0,.22],[.27,0],[.55,0],[.56,.16],[.73,0],[.76,.12],[.78,0],[1,.14]])grad.addColorStop(x,'rgba(255,251,238,'+a+')')
   c.fillStyle=grad;c.beginPath();c.roundRect(0,0,w,h,18);c.fill()

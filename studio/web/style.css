@@ -536,6 +536,7 @@ body[data-room=pocket] #app>header,body.browsing #app>header{padding-inline:var(
 @keyframes dim{0%{opacity:0}100%{opacity:1}}
 .atHome #cabinet button:hover,.atHome #cabinet button:active{transform:none}
 #cabinet{
+ --grain:linear-gradient(105deg,#87412a,#753428);
  --railSize:clamp(162px,16vw,245px);--paneG:clamp(14px,1.8vw,32px);--amber:#ffd364;
  --rowHeight:clamp(39px,5.9dvh,60px);--board:#6f362e;
  position:absolute;inset:clamp(81px,11svh,124px) var(--roomPad) max(13px,env(safe-area-inset-bottom)) var(--roomPad);

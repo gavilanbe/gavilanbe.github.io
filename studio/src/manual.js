@@ -17,6 +17,7 @@ export function manual(icon,hasRoom){
  '<section id="guide1" hidden><div class="sceneTips">'+tips.map(([key,t])=>'<div>'+icon(key)+'<p>'+t+'</p></div>').join('')+'</div>'+
  (hasRoom?'<button class="primary" data-test="reveal">'+icon('eye')+'Explorar la habitación</button>':'')+'</section>'+
  '<section id="guide2" hidden><div class="keyTable">'+shortcuts.map(([key,t])=>'<div><kbd>'+key+'</kbd>'+t+'</div>').join('')+'</div><p>Pulsa Intro para insertar o jugar. En la ficha, usa las flechas para girar el cartucho. Con <kbd>?</kbd> vuelves a esta guía.</p></section>'+
+ '<a class="secondary" href="?lite'+location.hash+'">'+icon('pocket')+'Modo ligero · sin 3D</a>'+
  '<small>Los favoritos se guardan en este navegador. Los juegos web necesitan conexión.</small></section>'
 }
 export function chooseGuide(root,index){

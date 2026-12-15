@@ -1,8 +1,10 @@
+import {frontCount} from './collection.js'
+import atlas from '../shelf.json'
 import * as T from 'three'
 import {cartLabel} from './pack.js'
 import {pi,vec,choice,rand,mat,unlit,node,box,ball,cylinder,wire,rod,panel,ground,glow,hoop,shadow,bulb,tex,label,bake,timber,star,radial} from './kit.js'
 
-export function shelves(scene,games,art,action,furniture){
+export function shelves(scene,games,art,action,furniture,cover){
  const rack=node(scene,4.795,0,-2.61);rack.rotation.y=-.312
  const frame=node(rack)
  const wood=0xb05732,light=0xb35e38,edge=0x672b24,ink=0x261730,brass=0xffac49
@@ -76,42 +78,78 @@ export function shelves(scene,games,art,action,furniture){
  // Los objetos originales conservan la selección por rayo. Las carcasas
  // comparten geometría y material por balda en una única llamada por color.
  const batches=[],slots=new Map(),storage=node(rack)
+ // Un solo plano de etiquetas por balda. Los cuatro vértices de cada pieza
+ // siguen su carcasa en el vuelo sin volver a dibujar el resto del estante.
+ const vertex=vec()
+ function labelBatch(items,sheet){
+  const geom=new T.BufferGeometry(),indices=[],uv=[]
+  const positions=new T.BufferAttribute(new Float32Array(items.length*12),3)
+  geom.setAttribute('position',positions.setUsage(T.DynamicDrawUsage))
+  for(const [j,item] of items.entries()){
+   const {spine,t}=item
+   const face=new T.PlaneGeometry(spine?.197:1.155,spine?.942:.953)
+   if(spine)face.rotateY(-pi/2).translate(-.586,0,0)
+   else face.translate(0,0,.114)
+   item.corners=face.attributes.position
+   const l=(t.x+1)/sheet.image.width,r=(t.x+t.w-1)/sheet.image.width
+   const top=1-5/sheet.image.height,bottom=5/sheet.image.height
+   uv.push(l,top,r,top,l,bottom,r,bottom)
+   const i=j*4;indices.push(i,i+2,i+1,i+2,i+3,i+1)
+  }
+  geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geom.setIndex(indices)
+  const batch=new T.Mesh(geom,unlit(sheet,{alphaTest:.45}))
+  batch.frustumCulled=false;scene.add(batch)
+  return positions
+ }
  function sync(){
-  for(const {mesh,items} of batches){
+  for(const {mesh,items,labels} of batches){
    let dirty=false
    for(let j=0;j<items.length;j++){
     const slot=items[j],o=slot.o
     if(slot.hidden===!o.visible&&slot.lastOffset===slot.offset&&slot.atRest&&o.scale.x===slot.scale)continue
     slot.hidden=!o.visible;slot.lastOffset=slot.offset;slot.atRest=o.scale.x===slot.scale
     o.updateMatrix()
-    mesh.setMatrixAt(j,o.visible?o.matrix:empty)
+    const matrix=o.visible?o.matrix:empty
+    mesh.setMatrixAt(j,matrix)
+    for(let i=0;i<4;i++){
+     vertex.fromBufferAttribute(slot.corners,i).applyMatrix4(matrix)
+     labels.setXYZ(4*j+i,vertex.x,vertex.y,vertex.z)
+    }
     dirty=true
    }
-   if(dirty)mesh.instanceMatrix.needsUpdate=true
+   if(dirty)mesh.instanceMatrix.needsUpdate=labels.needsUpdate=true
   }
  }
  const empty=new T.Matrix4().makeScale(0,0,0)
  const plate=mat(0xffcf76,{roughness:.36,metalness:.4})
- function print(g,t){
-  const c=t.image.getContext('2d'),img=art[g.name]?.image,w=400,h=326
-  c.clearRect(0,0,w,h);c.fillStyle=g.edition.plastic
-  c.beginPath();c.roundRect(0,0,w,h,17);c.fill();c.save();c.clip()
-  const wash=c.createLinearGradient(0,0,45,h)
-  wash.addColorStop(0,'#fffaea76');wash.addColorStop(.21,'#fff6dd18');wash.addColorStop(.9,'#30122c12');wash.addColorStop(1,'#29132b66')
-  c.fillStyle=wash;c.fillRect(0,0,w,h)
-  for(const x of [18,314])for(let i=0;i<4;i++){
-   c.fillStyle='#28042455';c.fillRect(x,15+i*11,68,6);c.fillStyle='#fff9ce88';c.fillRect(x,21+i*11,68,2)
-  }
-  c.fillStyle='#201431';c.beginPath();c.roundRect(92,7,216,54,10);c.fill()
-  c.font='900 30px Arial';c.fillStyle='#fff3c6';c.textAlign='center'
-  c.fillText(g.serial+'  '+g.edition.model.toUpperCase(),200,44,198)
-  c.translate(25,65);c.scale(350/800,238/540);cartLabel(c,g,img,true);c.restore();t.needsUpdate=true
+ function paint(t,w,h,draw){
+  const c=t.sheet.image.getContext('2d')
+  c.save();c.translate(t.x,4);c.scale(t.w/w,(t.sheet.image.height-8)/h)
+  c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()
+  t.sheet.needsUpdate=true
+ }
+ function print(g,t,img=art[g.name]?.image){
+  paint(t,400,326,(c,w,h)=>{
+   c.clearRect(0,0,w,h);c.fillStyle=g.edition.plastic
+   c.beginPath();c.roundRect(0,0,w,h,17);c.fill();c.save();c.clip()
+   const wash=c.createLinearGradient(0,0,45,h)
+   wash.addColorStop(0,'#fffaea76');wash.addColorStop(.21,'#fff6dd18');wash.addColorStop(.9,'#30122c12');wash.addColorStop(1,'#29132b66')
+   c.fillStyle=wash;c.fillRect(0,0,w,h)
+   for(const x of [18,314])for(let i=0;i<4;i++){
+    c.fillStyle='#28042455';c.fillRect(x,15+i*11,68,6);c.fillStyle='#fff9ce88';c.fillRect(x,21+i*11,68,2)
+   }
+   c.fillStyle='#201431';c.beginPath();c.roundRect(92,7,216,54,10);c.fill()
+   c.font='900 30px Arial';c.fillStyle='#fff3c6';c.textAlign='center'
+   c.fillText(g.serial+'  '+g.edition.model.toUpperCase(),200,44,198)
+   c.translate(25,65);c.scale(350/800,238/540);cartLabel(c,g,img,true);c.restore()
+  })
  }
  ids.forEach((id,row)=>{
   const line=games.filter(g=>g.model===id),n=line.length,e=line[0].edition
   const y=.753+(rows-row-.5)*level,x0=-2.514
   const color=mat(e.plastic,{emissive:e.plastic,emissiveIntensity:.23,roughness:.38})
-  const face=tex(640,266,(c,w,h)=>{
+  const face=tex(320,133,c=>{
+   const w=640,h=266;c.scale(.5,.5)
    c.fillStyle=e.plastic;c.beginPath();c.roundRect(0,0,w,h,30);c.fill()
    c.fillStyle=e.dark?'#fff5cf':'#20142d';c.font='900 123px Arial';c.textAlign='center'
    c.fillText(e.model,320,135,550);c.font='bold 72px monospace'
@@ -125,7 +163,9 @@ export function shelves(scene,games,art,action,furniture){
   action(badge,'model',e.model+' · '+n+' cartuchos');badge.userData.model=id
   box(storage,wood,-1.84,y,.071,.074,level-.049,.884,.016)
   box(storage,unlit(e.plastic),.644,y-level*.5+.002,.519,4.987,.027,.014)
-  const front=n<=7?n:n<=12?6:n<=17?5:4,spines=n-front
+  const front=frontCount(n),spines=n-front
+  const fw=176,sw=36
+  const sheet=tex(fw*front+sw*spines,146,()=>{})
   const step=Math.min(.718,(4.97-spines*.141)/front),depth=.536
   for(let col=0;col<n;col++){
    const game=line[col],spine=col>=front
@@ -135,19 +175,16 @@ export function shelves(scene,games,art,action,furniture){
    if(spine)spot.rotation.y=pi/2
    const shell=box(o,color,0,0,0,1.169,.966,.224,.051,1)
    shell.castShadow=false;shell.visible=false
-   const t=spine?null:tex(400,326,()=>{})
-   if(t){
-    print(game,t)
-    panel(o,unlit(t,{alphaTest:.45}),0,0,.114,1.155,.953)
-   }else{
-    const label=tex(88,384,(c,w,h)=>{
+   const t={sheet,x:spine?fw*front+sw*(col-front):col*fw,w:spine?sw:fw}
+   if(!spine)print(game,t)
+   else{
+    paint(t,88,384,(c,w,h)=>{
      c.fillStyle=e.plastic;c.fillRect(0,0,w,h)
      c.fillStyle='#221730';c.fillRect(7,14,74,332)
      c.fillStyle='#fff4cc';c.font='900 53px Arial';c.textAlign='center';c.fillText(game.serial,44,70,70)
      c.save();c.translate(30,209);c.rotate(-pi/2);c.font='bold 38px Arial';c.fillText(game.label.toUpperCase(),0,26,232);c.restore()
      c.fillStyle='#30152766';c.fillRect(9,355,70,10)
     })
-    panel(o,unlit(label),-.586,0,0,.197,.942).rotation.y=-pi/2
    }
    action(o,'game',game.display);o.userData.slug=game.name
    spot.updateWorldMatrix(true,false)
@@ -159,7 +196,7 @@ export function shelves(scene,games,art,action,furniture){
   const batch=new T.InstancedMesh(items[0].o.children[0].geometry,color,n)
   batch.receiveShadow=true;batch.frustumCulled=false
   batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  batches.push({mesh:batch,items});scene.add(batch)
+  batches.push({mesh:batch,items,labels:labelBatch(items,sheet)});scene.add(batch)
   if(n<7){
    // Álbumes de guías y cajas de repuesto junto a las series cortas.
    const colors=[0xf1ad40,0x337880,0xe66a53,0x4b396f,0x38284a,0xffd18c]
@@ -187,6 +224,29 @@ export function shelves(scene,games,art,action,furniture){
    }
   }
  })
+ // La miniatura compuesta solo sirve para el plano general. Si se añade
+ // otro título a data.js o falla la descarga, se usa su miniatura suelta.
+ const pending=[]
+ for(const s of slots.values())if(!s.spine){
+  const i=atlas.keys.indexOf(s.game.preview)
+  if(i<0)cover(s.game)
+  else pending.push([s,i])
+ }
+ if(pending.length){
+  const image=new Image(),{width:w,height:h,columns:n}=atlas
+  image.decoding='async'
+  image.onload=()=>{
+   const tile=document.createElement('canvas');tile.width=w;tile.height=h
+   const c=tile.getContext('2d')
+   for(const [s,i] of pending){
+    if(art[s.game.name].image?.width)continue
+    c.drawImage(image,(i%n)*w,Math.floor(i/n)*h,w,h,0,0,w,h)
+    print(s.game,s.t,tile)
+   }
+  }
+  image.onerror=()=>{for(const [s] of pending)cover(s.game)}
+  image.src=atlas.url
+ }
  bake(storage)
  const reserved=node(scene)
  const indicator=unlit(0xffdd52)
@@ -208,7 +268,7 @@ export function shelves(scene,games,art,action,furniture){
    reserved.scale.set(s.spine?.1:.53,.53,.53)
    reserved.position.addScaledVector(vec(0,0,1).applyQuaternion(rack.quaternion),s.spine?.303:.025)
   },
-  redraw(game){const slot=slots.get(game.name);if(slot?.t)print(game,slot.t)},
+  redraw(game){const slot=slots.get(game.name);if(slot&&!slot.spine)print(game,slot.t)},
   update(t,on){
    indicator.color.setRGB(1,.67+.15*Math.sin(t*3),.062)
    meters.forEach((v,j)=>{v.scale.y=on?1.09+.79*Math.sin(t*(7+j%3)+j*3.1):.49})

@@ -21,6 +21,12 @@
 - Usa 1, 2, 3 y 4 para cambiar de vista. La tecla / abre la búsqueda y ? abre la guía.
 - Los enlaces directos como [Westie Ware](https://gavilanbe.github.io/#westieware) abren la colección con ese cartucho.
 
+### En un equipo lento
+
+El [modo ligero](https://gavilanbe.github.io/?lite) abre directamente la portátil con los juegos, el buscador y los favoritos. Se puede combinar con un cartucho, por ejemplo [Glup](https://gavilanbe.github.io/?lite#glup). Para volver al 3D, abre el menú de la portátil y elige Habitación.
+
+La web ajusta la resolución mientras mueves la cámara o cambias de juego. Si el navegador no ofrece aceleración suficiente, está activo el ahorro de datos o tarda demasiado en preparar el 3D, se activa el modo ligero. Los juegos se ejecutan en sus propias páginas y pueden tener requisitos gráficos distintos.
+
 ### En el teléfono
 
 La [portátil](https://gavilanbe.github.io/?pocket) se adapta a la orientación. A o START abre el juego, B guarda un favorito, X enseña la ficha e Y elige al azar. SELECT abre el catálogo. Usa la cruceta para elegir otro título o saltar entre modelos.
@@ -36,7 +42,7 @@ La versión [clásica](https://gavilanbe.github.io/classic/) sigue disponible. E
 - `npm run build` también prepara la carpeta `dist/`. Para probarla, ejecuta `python3 -m http.server 4391 --bind 127.0.0.1 --directory dist` y abre [la portada local](http://127.0.0.1:4391/).
 - `npm test` comprueba catálogo, recursos, numeración, geometría de inserción, compilación y edición clásica. `npm run smoke` comprueba la navegación, el catálogo, la inserción y la apertura del reproductor en Chromium. La primera vez ejecuta `npx playwright install chromium`.
 - En la versión anterior, `npm run bundle:legacy` genera `legacy.html` y `lib/g64/`. Para probar esa edición con Chromium se mantiene `npm run smoke:legacy`. El laboratorio antiguo sigue en `g64/lab.html?a=cart` con las dependencias instaladas.
-- `npm run thumbs` genera las miniaturas WebP de 320 × 200 con ImageMagick. Las fuentes y Three.js se sirven en el propio sitio. Sus licencias están en [assets/collection/licenses/](assets/collection/licenses/).
+- `npm run thumbs` genera con ImageMagick las miniaturas WebP de 320 × 200 y agrupa las portadas visibles de la habitación en `assets/collection/shelf.webp`. Ejecuta `npm run bundle` para incorporar el nuevo índice de portadas. Si añades un juego antes de regenerarlas, la balda usa su miniatura individual. Las fuentes y Three.js se sirven en el propio sitio. Sus licencias están en [assets/collection/licenses/](assets/collection/licenses/).
 
 ## Añadir un juego
 

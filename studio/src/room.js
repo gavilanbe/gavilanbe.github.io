@@ -1,3 +1,4 @@
+import {resolution} from './resolution.js'
 import {gamePack} from './pack.js'
 import {reactions} from './fx.js'
 import {optics} from './finish.js'
@@ -13,19 +14,23 @@ import {createPals} from './pals.js'
 const smooth=x=>x*x*(3-2*x)
 const lerp=T.MathUtils.lerp
 const ease=x=>smooth(clamp(x,0,1))
-export function* buildRoom(canvas,games,api){
+export function* buildRoom(canvas,games,api,context,economy,warm){
+ const budget=resolution(economy)
+ if(!context)throw new Error("WebGL no disponible")
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.05,79)
- const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})
+ const renderer=new T.WebGLRenderer({canvas,context})
  renderer.setClearColor(0x532543)
- lightbox(renderer,scene);scene.environmentIntensity=.335
- const lens=optics(renderer,camera)
+ if(!economy)lightbox(renderer,scene)
+ scene.environmentIntensity=.335
+ const lens=optics(renderer,camera,economy)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const amb=new T.HemisphereLight(0xffe6f4,0xf19385,1.52),sun=new T.DirectionalLight(0xffce98,2.38)
  sun.position.set(-7.3,9.4,2.5);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-12,right:12,top:11,bottom:-11,near:.12,far:34})
- sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00023;sun.shadow.normalBias=.018;sun.shadow.radius=3
+ const shadowSize=economy?1024:2048
+ sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.bias=-.00023;sun.shadow.normalBias=.018;sun.shadow.radius=3
  const rim=new T.DirectionalLight(0xbda2ff,.713);rim.position.set(6,5,-2)
  scene.add(amb,sun,rim)
  const light=bulb(scene,0xff882f,17,10,-4.24,4.264,-3.18)
@@ -68,13 +73,11 @@ export function* buildRoom(canvas,games,api){
  yield
  const pals=createPals(T),room=furnish(scene,art,action,pals)
  yield
- rack=shelves(scene,games,art,action,room);tele=television(scene,art,pals,action)
- // Los lomos no necesitan imágenes. La vista ampliada pide las suyas al desplazarse.
- for(const s of rack.slots.values())if(!s.spine)cover(s.game)
+ rack=shelves(scene,games,art,action,room,cover);tele=television(scene,art,pals,action,economy)
  const fx=reactions(scene)
  const main=gamePack(scene,art),spare=gamePack(scene,art)
  function burst(where,kind,count){if(!reduced.matches)fx.burst(where,kind,count)}
- let firstTitleFrame=false
+ let firstTitleFrame=false,behindLogo=false
  let powered=true,opening=false,intro=0,release=0,gesture=null,cmd=null,dip=0,lastTrack=0
  yield
  const hw=hardware(T),unit=hw.console,pad=hw.pad
@@ -116,8 +119,13 @@ export function* buildRoom(canvas,games,api){
  let route='room',travel=null,inserted=true,hover=null,visible=false,raf=0,modeRadio=false
  const look=vec(),target=vec(),cam=vec(),pointer=new T.Vector2(),hitRay=new T.Raycaster()
  let width=0,height=0,aspect=1,aim=40,last=0,drag=null,spin=0,tilt=0,hoverPt=[0,0],ready=false,focus=0,shake=0,launchTime=0,launchFn,paused=false
+ if(warm){
+  // Ceder el hilo mientras la GPU prepara el primer fotograma.
+  yield lens.warm(scene)
+  if(context.isContextLost())throw new Error('Se perdió el contexto gráfico')
+ }
  const lifted=vec(-.44,2.076,.425),big=vec(-.22,2.18,2.243)
- let held=null,rebound=null,drop=null,frameTime=32,slowCount=0,quality=1
+ let held=null,rebound=null,drop=null
  const guide=hoop(scene,unlit(0xffe26e,{transparent:true,opacity:.91,depthWrite:false}),socket.x,socket.y+.013,socket.z,1,.031)
  guide.rotation.x=-pi/2;guide.visible=false
  function carry(event){
@@ -167,7 +175,7 @@ export function* buildRoom(canvas,games,api){
   hw.loading(inserted,current?.edition.plastic)
  }
  function select(g,instant=false,eject=false){
-  cover(g,true)
+  cover(g,!instant||!window.G64Intro.active||!!current)
   powered=!eject
   const previous=inserted?current:null
   if(travel||rebound){rebound=null;settle()}
@@ -187,7 +195,7 @@ export function* buildRoom(canvas,games,api){
   if(old)park(previous)
  }
  function stepFlight(now){
-  const f=travel,t=Math.max(0,now-f.start),out=f.old?1:0
+  const f=travel,t=Math.max(0,now-f.start)*(f.hand?1.2:1.56),out=f.old?1:0
   if(!f.popped&&now>=f.start){
    f.popped=true;hw.power(false);hw.press('remove');tele.off();api('pop')
   }
@@ -241,7 +249,7 @@ export function* buildRoom(canvas,games,api){
  }
  function exitTitle(){
    if(!opening)return
-   opening=false;release=performance.now();smoothUntil=release+1590;tele.press(false);api('entered')
+   opening=false;behindLogo=false;cover(current,true);queue();release=performance.now();smoothUntil=release+1130;tele.press(false);api('entered')
    powered=inserted=true;rack.reserve(current);settle();tele.set(current,true);hw.power(true);ready=true
    api('power')
    if(reduced.matches)intro=0
@@ -278,7 +286,7 @@ export function* buildRoom(canvas,games,api){
    baseFov=lerp(baseFov,aspect<.89?61:42,focus)
   }
   if(intro>0){
-   if(!opening)intro=1-ease((now-release)/1180)
+   if(!opening)intro=1-ease((now-release)/870)
    const zDist=4.36,shift=1-intro
    const targetTV=tele.target.clone();targetTV.y+=.225
    const tvCamera=targetTV.clone().add(vec(mx*.131+Math.sin(shift*pi)*2.911,.011+my*.101+Math.sin(shift*pi)*1.8,zDist))
@@ -286,7 +294,7 @@ export function* buildRoom(canvas,games,api){
    baseFov=lerp(baseFov,Math.atan(Math.max(1.955,2.42/aspect)/zDist)*360/pi,intro)
   }
   if(launchTime){
-   const v=ease((now-launchTime)/775)
+   const v=ease((now-launchTime)/480)
    cam.lerp(tele.target.clone().add(vec(0,0,.297)),v)
    target.lerp(tele.target,v)
    if(v>=1){
@@ -295,18 +303,19 @@ export function* buildRoom(canvas,games,api){
   }
   aim=baseFov
  }
- function resize(){
+ function resize(scaling=false){
   width=canvas.clientWidth;height=canvas.clientHeight
   if(width<2||height<2){visible=false;return}
   aspect=width/height;camera.aspect=aspect
-  const max=width<700?1.8:1.58
-  const ratio=quality*Math.min(1810/width,1510/height,Math.max(1,devicePixelRatio),max)
+  const ratio=budget.ratio(width,height,devicePixelRatio)
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(height*ratio))renderer.setSize(width,height,false)
   lens.resize()
-  visible=true;ready=false;queue()
+  visible=true
+  if(scaling!==true){ready=false;budget.reset()}
+  queue()
  }
- function queue(){if(visible&&!paused&&!document.hidden&&!raf)raf=requestAnimationFrame(loop)}
+ function queue(){if(visible&&!paused&&!behindLogo&&!document.hidden&&!raf)raf=requestAnimationFrame(loop)}
  function animatePackages(){
   const active=travel?travel.next:inserted?rack.slots.get(current.name):null
   const returning=travel?.old
@@ -350,13 +359,9 @@ export function* buildRoom(canvas,games,api){
   // 30 Hz en reposo. Durante un gesto, la salida de la tele o el vuelo
   // se sigue cada fotograma hasta 60 Hz, también en monitores de 120 Hz.
   const active=travel||drag||rebound||launchTime||now<smoothUntil
-  if(ready&&delta<(active?.014:.028)){queue();return}
+  if(ready&&delta<(active?.014:economy?.039:.028)){queue();return}
+  if(ready&&budget.sample(now-last,active))resize(true)
   const t=reduced.matches?0:now/1000;last=now
-  if(!opening&&!intro&&!travel&&!drag&&!launchTime&&ready){
-   frameTime=.93*frameTime+.07*delta*1000
-   slowCount=frameTime>55?slowCount+1:0
-   if(slowCount>22&&quality>.71){quality*=.83;slowCount=0;frameTime=32;resize()}
-  }
   if(rebound){
    const f=ease((now-rebound.t)/334),s=rebound.slot
    pose(s,rebound.at.clone().lerp(s.position,f),rebound.q.clone().slerp(s.rotation,f),lerp(rebound.size,s.scale,f))
@@ -390,9 +395,9 @@ export function* buildRoom(canvas,games,api){
   const aperture=intro>.01?2:route==='unit'?12.3:route==='shelf'?9:1.55
   lens.paint(scene,depth,lerp(aperture,9.5,focus),shake*.145)
   if(firstTitleFrame){
-   firstTitleFrame=false
+   firstTitleFrame=false;behindLogo=true
    api('titleReady',()=>tele.placement(camera,width,height),spark=>{
-    tele.land()
+    behindLogo=false;budget.reset();tele.land();queue()
     if(spark&&opening)burst([.315,4.59,-2.324],'spark',10)
    })
   }
@@ -499,7 +504,11 @@ export function* buildRoom(canvas,games,api){
   else api(action)
  }
  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);canvas.addEventListener('lostpointercapture',up)
- const ro=new ResizeObserver(resize);ro.observe(canvas);document.addEventListener('visibilitychange',queue)
+ const ro=new ResizeObserver(resize);ro.observe(canvas)
+ document.addEventListener('visibilitychange',()=>{budget.reset();queue()})
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();paused=true;api('lost')
+ },{once:true})
  resize()
  return {art,cover,select,navigate,night,title,exitTitle,startPress(v){if(opening)tele.press(v)},interact,showPins(v){pinsOn=v;queue()},
   grab(game,e){

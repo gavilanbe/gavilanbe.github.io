@@ -1,10 +1,13 @@
+import {performanceMode as mode} from './performance.js'
 import {bootArt} from './bootArt.js'
 
 // Primer paquete, sin dependencias de Three.js ni del catálogo.
 const layer=document.getElementById('powerOn')
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
 const skip=layer.querySelector('.bootSkip'),speaker=layer.querySelector('.bootSound')
-const duration=2130
+const quick=layer.querySelector('.bootLite')
+const duration=1050
+quick.href='?lite'+location.hash
 let active=false,closing=false,drawn=false,skipped=false,due=false,bounds
 let timer,session=0,audio,sound=true,bus,heard=false,land,landingTimer
 try{sound=JSON.parse(localStorage.getItem('gb-orbit:fx')??localStorage.getItem('g64:sound')??'true')}catch{}
@@ -29,7 +32,7 @@ function ping(short=false,entered=false){
  function bell(hz,when,length,gain,wave,detune=0){
   const tone=audio.createOscillator(),level=audio.createGain()
   tone.type=wave;tone.frequency.value=hz;tone.detune.value=detune
-  const t=start+when
+  const t=start+when*(short?1:.56)
   level.gain.setValueAtTime(.00001,t);level.gain.exponentialRampToValueAtTime(gain,t+.009)
   level.gain.exponentialRampToValueAtTime(.00001,t+length)
   tone.connect(level);level.connect(mix);tone.start(t);tone.stop(t+length+.016)
@@ -99,8 +102,8 @@ function flyToTV(logo,perch){
   {transform:pos(x*.88,Math.max(-rect.y+2,y-rect.height*.063),scale,3),opacity:1,offset:.71},
   {transform:pos(x,y,scale,0),opacity:1,offset:.82},
   {transform:pos(x,y,scale,0),opacity:0}
- ],{duration:546,fill:'forwards'})
- landingTimer=setTimeout(()=>showMascot(true),428)
+ ],{duration:342,fill:'forwards'})
+ landingTimer=setTimeout(()=>showMascot(true),268)
 }
 function finish(id=session){
  if(!active||id!==session)return
@@ -118,7 +121,7 @@ function finish(id=session){
 function retract(){
  if(!active||closing)return
  if(!drawn){if(due)layer.classList.add('waiting');return}
- if(skipped||quiet.matches||!layer.animate){finish();return}
+ if(skipped||quiet.matches||!layer.animate||mode.lite){finish();return}
  if(!due)return
  closing=true;layer.classList.add('retract')
  const id=session,sheet=layer.querySelector('.bootSheet'),logo=layer.querySelector('.bootEmblem')
@@ -137,11 +140,11 @@ function retract(){
  const crop=sheet.animate([
   {clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1,easing:ease},
   {clipPath:edge,opacity:1,offset:.69},{clipPath:edge,opacity:0}
- ],{duration:680,fill:'forwards'})
+ ],{duration:412,fill:'forwards'})
  logo.animate([{transform:'none',opacity:1,easing:ease},
   {transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')',opacity:1,offset:.73},
   {transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')',opacity:0}
- ],{duration:478,fill:'forwards'})
+ ],{duration:298,fill:'forwards'})
  crop.onfinish=()=>finish(id)
 }
 function begin(){
@@ -149,9 +152,12 @@ function begin(){
  active=true;closing=drawn=skipped=due=heard=false;bounds=null
  const id=++session
  document.documentElement.classList.add('booting')
+ quick.hidden=true
  skip.querySelector('span').textContent='Saltar'
  layer.hidden=false;layer.insertAdjacentHTML('afterbegin',bootArt())
+ for(const a of layer.getAnimations?.({subtree:true})||[])a.playbackRate=2
  inert(true);soundLabel();chime()
+ setTimeout(()=>{if(active&&id===session&&!drawn)quick.hidden=false},1500)
  timer=setTimeout(()=>{if(id===session){due=true;retract()}},duration)
  return true
 }
@@ -168,6 +174,7 @@ function omit(){
  else{layer.classList.add('waiting');skip.querySelector('span').textContent='Preparando…'}
 }
 layer.addEventListener('click',e=>{
+ if(e.target.closest('.bootLite'))return
  e.preventDefault();e.stopPropagation()
  if(e.target.closest('.bootSound'))toggle()
  else omit()
@@ -175,7 +182,7 @@ layer.addEventListener('click',e=>{
 window.addEventListener('keydown',e=>{
  if(!active||e.altKey||e.ctrlKey||e.metaKey)return
  e.stopImmediatePropagation()
- if(e.key==='Tab')return
+ if(e.key==='Tab'||e.target===quick&&e.key==='Enter')return
  if(e.repeat){e.preventDefault();return}
  if(e.key.toLowerCase()==='m'){e.preventDefault();toggle();return}
  if(e.target===speaker&&[' ','Enter'].includes(e.key))return
@@ -183,6 +190,11 @@ window.addEventListener('keydown',e=>{
 },true)
 quiet.addEventListener('change',()=>{if(active&&quiet.matches)omit()})
 
-window.G64Intro={begin,ready,enter,get active(){return active},get audio(){return audio},get sound(){return sound},set sound(v){sound=v;if(!v)cutSound()}}
-const route=new URLSearchParams(location.search).get('vista')
-if(!location.hash&&route!=='estanteria'&&route!=='consola')begin()
+window.G64Intro={mode,get graphics(){return mode.graphics},get economy(){return mode.economy},begin,ready,enter,get active(){return active},get audio(){return audio},get sound(){return sound},set sound(v){sound=v;if(!v)cutSound()}}
+const {route}=mode
+if(!mode.lite&&!location.hash&&route!=='estanteria'&&route!=='consola')begin()
+
+// Solapa la descarga del motor con la del catálogo y los estilos.
+if(!mode.portable())requestAnimationFrame(()=>{
+ if(document.getElementById('bedroom'))mode.load()
+})

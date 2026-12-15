@@ -1,11 +1,8 @@
 import * as T from 'three'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
+import {finishes} from './finishes.js'
 
 const pi=Math.PI, clamp=T.MathUtils.clamp
-export const finishes=[
-  ['Polar','#f4f4fc','#c3c4d4'],['Grafito','#343648','#20202c'],['Mandarina','#ff582d','#bd321b'],
-  ['Menta','#74e6c6','#33ac9f'],['Lavanda','#b59aff','#7f6ccc']
-]
 // Perfiles de inyección con radios distintos para el contorno y para el canto.
 function outline(w,h,r) {
   const sh=new T.Shape(), x=w/2,y=h/2

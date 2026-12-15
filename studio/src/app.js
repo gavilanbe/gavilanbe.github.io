@@ -1,13 +1,10 @@
 import {cartridgeSlot} from './slot.js'
 import {createPortable,nextModel} from './mobile.js'
 import {manual,chooseGuide} from './manual.js'
-import {displayPack,closePack,rotatePack} from './viewer.js'
 import {glyph} from './glyphs.js'
 import {cap,feedback,discovery,previewGesture} from './controls.js'
-import {cabinet} from './cabinet.js'
 import {collection,byTitle,matches} from './collection.js'
-import {buildRoom} from './room.js'
-import {createConsole,finishes} from './console.js'
+import {finishes} from './finishes.js'
 
 const $=id=>document.getElementById(id), all=(s,root=document)=>[...root.querySelectorAll(s)]
 const escapeHTML=t=>String(t).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[x])
@@ -90,10 +87,9 @@ const scrollBehavior=()=>reduce.matches?'instant':'smooth'
 const pressed=(n,bool)=>n.setAttribute('aria-pressed',String(bool))
 let isTitle=false,bedroom,viewpoint='room',night=read('night',false),caseIndex=read('case64',0)
 const dyes=[['Índigo','#6446ef'],['Fresa','#ea315e'],['Marfil','#f9eacf'],['Menta','#29cea9'],['Carbón','#33334d']]
-const params=new URLSearchParams(location.search)
-const startView=params.get('vista')||(params.has('pocket')?'movil':params.has('desktop')?'habitacion':'')
-const smallScreen=matchMedia('(max-width: 700px), (max-width: 960px) and (max-height: 510px)')
-const useMobile=()=>startView==='movil'||(smallScreen.matches&&!['estanteria','consola','habitacion'].includes(startView))
+const mode=boot.mode
+const {route:startView,small:smallScreen,portable:useMobile}=mode
+let initialized=false
 const portableNav=document.querySelector('nav [data-do=pocket]')
 let melody=0,controls,explore,portable,roomTried=false
 function refreshNav(){
@@ -192,6 +188,14 @@ function pulse(node,name='pop-in'){
 }
 function roomEvent(type,param,x,y){
  switch(type){
+  case 'lost':
+   mode.fallback()
+   if(!initialized)return
+   if(isTitle)bedroom.exitTitle()
+   boot.ready()
+   switchTo('mobile')
+   toast('Modo ligero activo')
+   break
   case 'pins':explore?.plot(param,x,y);break
   case 'titleReady':boot?.ready(param,x);break
   case 'title':
@@ -276,10 +280,28 @@ function handheld(){
   $('rail').querySelector('[data-id="'+current.name+'"]').dataset.selected=''
  }
  if(model||$('device').hidden)return
- try{model=createConsole($('device'),run);paintConsole(paint);model.select(current,true)}
+ try{model=mode.graphics.createConsole($('device'),run);paintConsole(paint);model.select(current,true)}
  catch(e){console.warn('Vista plana disponible',e);$('device').hidden=true;$('flat').hidden=false;$('flat').querySelector('img').src=current.thumb;$('inspect').hidden=true}
 }
 function switchTo(which,game,id){
+ if(which!=='mobile'&&!mode.graphics){
+  if(mode.lite){
+   if(initialized){
+    const target={room:'habitacion',unit:'consola',shelf:'estanteria'}[which]
+    if(target&&startView!==target){location.assign('?vista='+target+'#'+current.name);return}
+    toast('El 3D no está disponible en este navegador')
+    return
+   }
+   which='mobile'
+  }else{
+   toast('Preparando el 3D…')
+   mode.load().then(graphics=>{
+    if(graphics&&!player.open&&!modal.open)switchTo(which,game,id)
+    else if(!graphics)toast('Sigues en modo ligero')
+   })
+   return
+  }
+ }
  if(which!=='mobile'&&which!=='pocket'&&!roomTried)mountRoom()
  if(!bedroom&&which!=='mobile'&&which!=='pocket')which='mobile'
  if(which==='mobile'&&isTitle)bedroom?.exitTitle()
@@ -333,14 +355,14 @@ function mountRoom(){
  const steps=assemble()
  while(!steps.next().done){}
 }
-function* assemble(){
+function* assemble(warm=false){
  roomTried=true
  $('unitColors').innerHTML=dyes.map(([name,color],i)=>'<button data-dye="'+i+'" style="--finish:'+color+'" aria-label="Carcasa '+name+'" title="'+name+'"></button>').join('')
  try{
-  bedroom=yield* buildRoom($('bedroom'),games,roomEvent)
-  wall=cabinet({games,editions,liked,esc,icon,art:bedroom.art,cover:bedroom.cover,event:roomEvent,getCurrent:()=>current,loaded:()=>bedroom.inserted,isNight:()=>night,drag:(game,e)=>{switchTo('room');bedroom.grab(game,e)}})
+  bedroom=yield* mode.graphics.buildRoom($('bedroom'),games,roomEvent,mode.context(),mode.economy,warm)
+  wall=mode.graphics.cabinet({games,editions,liked,esc,icon,art:bedroom.art,cover:bedroom.cover,event:roomEvent,getCurrent:()=>current,loaded:()=>bedroom.inserted,isNight:()=>night,drag:(game,e)=>{switchTo('room');bedroom.grab(game,e)}})
  }
- catch(error){console.error('No se pudo cargar la habitación',error);document.body.classList.add('simple')}
+ catch(error){bedroom=null;mode.fallback();console.warn('Portátil en modo ligero',error)}
  setNight(night);dye(caseIndex)
 }
 
@@ -537,7 +559,7 @@ function dialog(html){
   if(portableHome())portable.slot.pause()
   if($('toast').parentNode===modal)document.body.append($('toast'))
   controls?.hide();$('keyHint').hidden=true;document.body.append($('keyHint'))
-  closePack()
+  mode.graphics?.closePack()
   modal.innerHTML='<button data-do="close" class="round dismiss" aria-label="Cerrar">'+icon('x')+'</button>'+html
   modal.showModal();modal.scrollTop=0;pauseScene(true)
 }
@@ -563,7 +585,7 @@ function detail(g=current){
     '<div class="modaltools">'+(insert?'<button class="primary" data-do="'+(fromList||viewpoint==='pocket'?'choosePreview':viewpoint==='shelf'?'insertPak':'remove')+'">'+icon('put')+'Insertar</button>':cli||g.wip?'':'<button class="primary" data-do="play">'+$('play').innerHTML+'</button>')+
     '<a class="secondary" target="_blank" rel="noopener" href="'+esc(g.repo)+'">'+icon('code')+'Código</a>'+
     favoriteMarkup(g)+'</div></div></section>')
-  displayPack(modal.querySelector('.visual'),g,artwork(g),icon,()=>soundSweep(185,670,.128,.045))
+  mode.graphics?.displayPack(modal.querySelector('.visual'),g,artwork(g),icon,()=>soundSweep(185,670,.128,.045))
 }
 function help(){
  if(portableHome())return portable.menu()
@@ -640,7 +662,7 @@ function goBack(){
   else if(viewpoint==='pocket')model?.reset();else if(portableHome())portable.menu();else bedroom?.reset()
 }
 function run(action){
-  if(!action)return
+  if(!action||!initialized)return
   if(isTitle){bedroom?.exitTitle();return}
   if(viewpoint==='mobile'&&portable.title&&!['sound','help','close','back'].includes(action))portable.wake()
   controllerTap(action)
@@ -735,16 +757,16 @@ document.addEventListener('click',e=>{
   else run(action)
 })
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom)modal.close()}})
-modal.addEventListener('close',()=>{if(modal.open)return;closePack();controls?.hide();document.body.append($('keyHint'));if(modal.contains($('toast')))document.body.append($('toast'));if(!player.open&&page==='home')pauseScene(false)})
+modal.addEventListener('close',()=>{if(modal.open)return;mode.graphics?.closePack();controls?.hide();document.body.append($('keyHint'));if(modal.contains($('toast')))document.body.append($('toast'));if(!player.open&&page==='home')pauseScene(false)})
 document.addEventListener('fullscreenchange',updateScreen)
 player.addEventListener('close',()=>{controls?.hide();document.body.append($('keyHint'));player.classList.remove('maximized');updateScreen();$('monitor').replaceChildren();pauseScene(false)})
 window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+  if(!initialized||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
   if(isTitle){if(e.key.toLowerCase()==='m'){sound=!sound;save('fx',sound);updateSound();return}if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();bedroom.exitTitle()}return}
   if(player.open)return
   if(modal.open){
     if(modal.querySelector('.turntable')&&['ArrowRight','ArrowLeft'].includes(e.key)){
-     e.preventDefault();if(!e.repeat)rotatePack(e.key==='ArrowRight'?1:-1)
+     e.preventDefault();if(!e.repeat)mode.graphics?.rotatePack(e.key==='ArrowRight'?1:-1)
     }else if(modal.querySelector('.manual')&&!e.repeat){
      const key={a:'play',b:'fav',x:'info',y:'random',e:'reveal',arrowleft:'prev',arrowright:'next'}[e.key.toLowerCase()]
      if(key){e.preventDefault();testControl(key)}
@@ -791,8 +813,8 @@ $('rail').addEventListener('wheel',e=>{
   if(e.deltaY<0&&rail.scrollLeft<2||e.deltaY>0&&rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2)return
   e.preventDefault();rail.scrollLeft+=e.deltaY*(e.deltaMode===1?17:1)
 },{passive:false})
-window.addEventListener('resize',()=>{fitHeading();syncTitle();if(page==='home')revealCard(true)})
-window.addEventListener('hashchange',()=>{if(gameMap.has(location.hash.slice(1))&&!player.open){if(modal.open)modal.close();view('home');select(gameMap.get(location.hash.slice(1)))}})
+window.addEventListener('resize',()=>{if(!initialized)return;fitHeading();syncTitle();if(page==='home')revealCard(true)})
+window.addEventListener('hashchange',()=>{if(initialized&&gameMap.has(location.hash.slice(1))&&!player.open){if(modal.open)modal.close();view('home');select(gameMap.get(location.hash.slice(1)))}})
 function init(){
   portable=createPortable({icon,run,read,save,dialog,boot,tune,toast,burst:(b,a)=>controls.dust(b,a),cartridgeSlot,cartridgeSound})
   refreshNav();sparkles();updateSound()
@@ -810,7 +832,7 @@ function init(){
   all('#browse select').forEach(el=>el.addEventListener('change',()=>{keySound('up');drawGrid()}))
   controls=feedback({sound:keySound})
   explore=discovery({icon,run:a=>{if(['night','shelf','unit','play','info','random','fav','prev','next','remove'].includes(a))run(a);else bedroom?.interact(a)}})
-  if(useMobile()&&!location.hash&&!reduce.matches)portable.slot.beginTitle()
+  if(useMobile()&&!mode.lite&&!location.hash&&!reduce.matches)portable.slot.beginTitle()
   switchTo(useMobile()?'mobile':'room');select(current,true)
   previewGesture(button=>{
    const id=button.dataset.cart||button.dataset.pak
@@ -820,15 +842,16 @@ function init(){
   const start=$('splashAction')
   start.addEventListener('pointerdown',e=>{if(isTitle&&e.button===0){bedroom.startPress(true);keySound('down')}})
   for(const name of ['pointerup','pointercancel','pointerleave'])start.addEventListener(name,()=>{if(isTitle)bedroom.startPress(false)})
-  if(portableHome()&&!location.hash&&!reduce.matches)portable.start()
-  else if(portableHome()){boot?.ready();portable.slot.direct()}
+  if(portableHome()&&!mode.lite&&!location.hash&&!reduce.matches)portable.start()
+  else if(portableHome()){boot?.ready();if(!mode.lite)portable.slot.direct()}
   else if(bedroom&&startView==='estanteria')switchTo('shelf')
   else if(bedroom&&startView==='consola')switchTo('unit')
   else if(bedroom&&!location.hash&&!reduce.matches)bedroom.title(boot?.active)
   else boot?.ready()
   smallScreen.addEventListener('change',()=>{
    refreshNav()
-   if(startView)return
+   if(startView||mode.lite)return
+   if(!smallScreen.matches&&!mode.graphics){mode.load();return}
    if(page!=='home'){
     if(smallScreen.matches||viewpoint==='mobile'){
      if(!smallScreen.matches){
@@ -852,17 +875,30 @@ function init(){
     else boot?.ready()
    }
   })
+  initialized=true
+  document.documentElement.classList.remove('loading')
+  // La portátil ya responde mientras llega el molde de los cartuchos.
+  if(portableHome()&&!mode.lite)requestAnimationFrame(()=>mode.load())
   document.fonts.ready.then(()=>{fitHeading();syncTitle()})
 }
-// Deja componer el primer fotograma antes de construir la habitación.
-if(boot?.active){
- $('portable').inert=$('app').inert=$('world').inert=$('splashAction').inert=true
- // Durante el encendido se cede el hilo entre iluminación, mobiliario,
- // estantería y consola para que el navegador anime y acepte «Saltar».
- const stages=useMobile()?null:assemble()
- function prepare(){
-  if(stages&&!stages.next().done)requestAnimationFrame(prepare)
-  else init()
- }
- requestAnimationFrame(prepare)
-}else init()
+async function startCollection(){
+ if(boot.active)$('portable').inert=$('app').inert=$('world').inert=$('splashAction').inert=true
+ await mode.prepare()
+ if(useMobile()){init();return}
+ const stages=assemble(true)
+ let timer
+ const deadline=new Promise(resolve=>{
+  timer=setTimeout(()=>resolve(false),Math.max(350,3600-performance.now()))
+ })
+ try{
+  for(const wait of stages){
+   const work=wait||new Promise(resolve=>requestAnimationFrame(resolve))
+   if(!await Promise.race([work.then(()=>true,()=>false),deadline])){
+    mode.fallback()
+    break
+   }
+  }
+ }finally{clearTimeout(timer)}
+ init()
+}
+startCollection()

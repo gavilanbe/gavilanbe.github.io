@@ -1,5 +1,5 @@
 import {placement,cameraPose,insertion,removal,seated,part,ease,contact} from './transfer.js'
-import {stageDOM,stage3D} from './slotStage.js'
+import {stageDOM} from './slotDOM.js'
 
 const $=id=>document.getElementById(id)
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
@@ -17,7 +17,7 @@ export function cartridgeSlot({host,display,fx,step}){
  const [halo,dots,shadow,actors,edge,bits]=stage.children
  const art=Object.create(null)
  let layout,renderer,loaded,choice,origin,task,raf=0,timer=0,pressed=false,playing=null
- let hoverFrame=0
+ let hoverFrame=0,noGPU=false
  let startEmpty=false,visible=false,dir=1,inside=false,grip,consume=false
  const show=(el,on)=>{if(el.hidden===on)el.hidden=!on}
  const at=(el,x,y,w)=>Object.assign(el.style,{left:px(x),top:px(y),width:px(w)})
@@ -40,18 +40,21 @@ export function cartridgeSlot({host,display,fx,step}){
   const previous=art[g.name]?.image
   const next=art[g.name]={image:previous||image,full:true}
   image.onerror=()=>{next.full=false}
-  image.src=g.thumb
+  image.src=window.G64Intro.mode.lite&&g.preview||g.thumb
  }
  function prepare(){
-  if(renderer)return
+  const engine=window.G64Intro.graphics
+  if(renderer&&(renderer.canvas||!engine||noGPU))return
+  if(!engine){renderer=stageDOM(actors);return}
+  actors.replaceChildren()
   try{
-   renderer=stage3D(actors,art)
+   renderer=engine.stage3D(actors,art)
    renderer.canvas.addEventListener('webglcontextlost',()=>{
-    actors.replaceChildren();renderer=stageDOM(actors)
+    noGPU=true;actors.replaceChildren();renderer=stageDOM(actors)
     if(visible&&!task)rest()
    },{once:true})
   }catch{
-   actors.replaceChildren();renderer=stageDOM(actors)
+   noGPU=true;actors.replaceChildren();renderer=stageDOM(actors)
   }
  }
  // Coordenadas de la boca en reposo. Durante el vuelo se calculan a partir
@@ -234,7 +237,7 @@ export function cartridgeSlot({host,display,fx,step}){
   if(!a)return
   if(!a.since)a.since=now-a.phase*a.duration
   // No saltar el encaje en un móvil que esté calentando las texturas.
-  if(now-a.last>58&&a.last)a.since+=now-a.last-58
+  if(now-a.last>80&&a.last&&a.phase<.05)a.since+=Math.min(135,now-a.last-80)
   a.last=now
   let t=clamp((now-a.since)/a.duration)
   if(a.held){
@@ -342,7 +345,7 @@ export function cartridgeSlot({host,display,fx,step}){
  }
  function grid(nodes,games){
   forgetGrid()
-  if(visible||!nodes.length||!window.IntersectionObserver)return
+  if(visible||!nodes.length||!window.IntersectionObserver||!window.G64Intro.graphics||window.G64Intro.economy)return
   const token=album,waiting=new Set(),lookup=new Map()
   for(const [i,node] of nodes.entries())lookup.set(node,games[i])
   function schedule(){

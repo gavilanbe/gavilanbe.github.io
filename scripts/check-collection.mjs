@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import {readFileSync as file,existsSync} from 'node:fs'
 import {runInNewContext,Script} from 'node:vm'
+import {transform} from 'esbuild'
 import {JSDOM} from 'jsdom'
 import {artifacts} from './bundle.mjs'
 import {EDITIONS} from '../editions.js'
 import {catalog} from '../studio/catalog.js'
+import {resolution} from '../studio/src/resolution.js'
 import {collection,matches} from '../studio/src/collection.js'
 import {glyph} from '../studio/src/glyphs.js'
 import {handheldHTML} from '../studio/src/mobile.js'
@@ -14,7 +16,8 @@ import {placement,cameraPose,insertion,contact,seated} from '../studio/src/trans
 const read=p=>file(p,'utf8')
 for(const [name,body] of await artifacts()){
  assert.ok(read(name)===body,'Ejecuta npm run bundle para actualizar '+name)
- if(name.endsWith('.js'))new Script(body)
+ if(name.endsWith('/graphics.js'))await transform(body,{format:'esm'})
+ else if(name.endsWith('.js'))new Script(body)
 }
 const games=runInNewContext(read('data.js')+';GAMES')
 const data=catalog(games,JSON.parse(read('studio/notes.json')))
@@ -47,3 +50,27 @@ for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[
  }
 }
 console.log('✔ Compilación, '+ordered.length+' juegos, recursos, numeración, portada y ranura.')
+
+// El arranque ligero no debe recuperar una dependencia estática del motor.
+const graphic=doc.querySelector('script[data-graphics]')
+assert.match(graphic.dataset.graphics,/^lib\/collection\/graphics\.js\?v=/)
+assert.ok(existsSync(graphic.dataset.graphics.split('?')[0]))
+assert.ok(graphic.textContent.length>0)
+assert.equal(doc.querySelectorAll('script[src*="graphics"],link[href*="graphics"]').length,0)
+assert.equal(doc.querySelector('#powerOn .bootLite').getAttribute('href'),'?lite')
+assert.ok(read('lib/collection/main.js').length<180000,'La interfaz debe cargar sin Three.js')
+const atlas=JSON.parse(read('studio/shelf.json'))
+assert.ok(existsSync(atlas.url.split('?')[0]))
+assert.equal(atlas.keys.length,new Set(atlas.keys).size)
+assert.ok(atlas.width>0&&atlas.height>0&&atlas.columns>0)
+const screen=resolution(false),low=resolution(true)
+const ratio=()=>screen.ratio(1920,1080,2)
+const initial=ratio()
+assert.ok(low.ratio(1920,1080,2)<initial)
+for(let i=0;i<30;i++)screen.sample(33,false)
+assert.equal(ratio(),initial)
+for(let i=0;i<6;i++)screen.sample(50,true)
+assert.ok(ratio()<initial,'Los gestos también ajustan la resolución')
+for(let i=0;i<120;i++)screen.sample(16,true)
+assert.equal(ratio(),initial)
+console.log('✔ Arranque independiente del motor, miniaturas y resolución adaptativa.')

@@ -23,3 +23,5 @@ export function matches(g,query){
  const q=clean(query)
  return !q||(/^#?\d+$/.test(q)?Number(g.serial)===Number(q.replace('#','')):clean(g.full+' '+g.name+' '+g.edition.model+' '+g.genre).includes(q))
 }
+
+export const frontCount=n=>n<=7?n:n<=12?6:n<=17?5:4

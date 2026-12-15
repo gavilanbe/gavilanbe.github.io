@@ -107,3 +107,17 @@ html.booting #app,html.booting #splashAction{visibility:hidden!important}
  .gaviEye{transform-box:fill-box;transform-origin:center;animation:gaviBlink 4.8s 1.25s infinite}
  @keyframes gaviBlink{0%,4%,100%{scale:1}2%{scale:1 .06}}
 }
+
+/* El logo y sus controles pueden pintarse antes de recibir el CSS general. */
+html.loading body{margin:0;overflow:hidden}
+html.loading body>:not(#powerOn){visibility:hidden!important}
+#powerOn[hidden],#powerOn [hidden]{display:none!important}
+#powerOn *{box-sizing:border-box}
+#powerOn .bootSkip{border:none;background:none;cursor:pointer;align-items:center;justify-content:center;padding:0}
+#powerOn .bootLite{
+ position:absolute;bottom:max(2.5vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ padding:0 15px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;
+ background:#e9e9ff;color:#4e419f;text-decoration:none;border-radius:22px;font:700 14px system-ui
+}
+#powerOn .bootLite:hover{background:#dbd9ff}
+#powerOn.retract .bootLite{visibility:hidden}
