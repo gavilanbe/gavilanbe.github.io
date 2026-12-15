@@ -1,4 +1,4 @@
-// Prueba de humo en un navegador de verdad sobre la página publicada (index.html + lib/g64):
+// Prueba de humo en un navegador de verdad sobre la colección publicada o de la edición anterior con --legacy:
 // título, START, coger un cartucho de la lista, buscar, y START abre el juego.
 // Uso: npm run smoke   (con -- --shots deja capturas en dist/smoke/)
 import {chromium} from 'playwright';
@@ -15,7 +15,8 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
+const legacy = process.argv.includes('--legacy');
+const base = `http://127.0.0.1:${server.address().port}/${legacy ? 'g64/' : ''}`;
 const shots = process.argv.includes('--shots') ? join(root, 'dist/smoke') : null;
 if (shots) await mkdir(shots, {recursive: true});
 const browser = await chromium.launch({args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader']});
@@ -26,6 +27,45 @@ for (const [name, viewport, mobile] of [['escritorio', {width: 1440, height: 900
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('response', r => { if (r.status() >= 400) missing.push(r.url()); });
+  if (!legacy) {
+    // Solo se prueba el reproductor. Los propios juegos se ejecutan en sus repositorios.
+    await page.route('https://gavilanbe.github.io/**', route => route.fulfill({contentType:'text/html', body:'<p>Juego</p>'}));
+    await page.goto(base);
+    await page.locator('#powerOn').waitFor({state:'hidden'});
+    const capture = async id => { if(shots) await page.screenshot({path:join(shots,`${name}-${id}.png`)}); };
+    await page.locator(mobile ? '#pLCD' : '#splashAction').waitFor({state:'visible'});
+    await capture('1-titulo');
+    if (mobile) await page.locator('#pStart').tap();
+    else await page.keyboard.press('Enter');
+    await page.locator(mobile ? '.pHand:not(.pTitle):not(.pExchange) #pGame' : 'body:not(.starting) #roomHud').waitFor({state:'visible'});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await capture('2-habitacion');
+    await page.locator(mobile ? '#pSelect' : '#controller .catalogBtn').click();
+    await page.locator('#query').fill('zzzz no existe');
+    assert.ok(await page.locator('#empty').isVisible());
+    await page.locator('#query').fill('glup');
+    assert.equal(await page.locator('#grid .item').count(),1);
+    await capture('3-catalogo');
+    await page.locator('#grid [data-cart="glup"]').click();
+    await page.waitForURL('**/#glup');
+    await page.locator(mobile ? '.pHand:not(.pExchange) #pName' : 'body:not(.swapping) #specTitle').filter({hasText:/glup/i}).waitFor();
+    await capture('4-cartucho');
+    if(!mobile){
+      await page.locator('nav [data-do="shelf"]').click();
+      await page.locator('#findPak').fill('glup');
+      assert.equal(await page.locator('#sockets [data-pak="glup"]').count(),1);
+      await page.locator('nav [data-do="unit"]').click();
+    }
+    await page.locator(mobile ? '#pKeyA' : '#enjoy').click();
+    await page.locator('#player iframe').waitFor({state:'visible'});
+    assert.match(await page.locator('#player iframe').getAttribute('src'),/\/glup\//);
+    await page.locator('[data-do="closeGame"]').click();
+    assert.deepEqual(errors, [], name);
+    assert.deepEqual(missing, [], name);
+    await page.close();
+    console.log(`✔ ${name}`);
+    continue;
+  }
   await page.addInitScript(() => { window.__went = []; window.__g64Nav = u => window.__went.push(u); });
   await page.goto(base);
   await page.waitForFunction(() => window.G64 && G64.room, null, {timeout: 40000});

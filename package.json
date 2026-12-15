@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "bundle": "node scripts/bundle.mjs",
+    "bundle:legacy": "node scripts/bundle-legacy.mjs",
     "build": "node scripts/bundle.mjs && node scripts/build.mjs",
-    "test": "node scripts/check.cjs && node scripts/check-classic.cjs",
+    "test": "node scripts/check.cjs && node scripts/check-collection.mjs && node scripts/check-classic.cjs",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:legacy": "node scripts/smoke.mjs --legacy",
     "thumbs": "node scripts/thumbs.mjs"
   },
   "devDependencies": {
@@ -14,7 +16,8 @@
     "esbuild": "0.24.0",
     "jsdom": "26.1.0",
     "playwright": "^1.65.0",
-    "three": "0.169.0"
+    "three": "0.169.0",
+    "three-studio": "npm:three@0.180.0"
   },
   "type": "module"
 }

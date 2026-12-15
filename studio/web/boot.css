@@ -1,0 +1,109 @@
+/* Encendido. Todo el dibujo aparece antes de cargar las texturas de la sala. */
+#powerOn{
+ position:fixed;inset:0;z-index:90;isolation:isolate;overflow:hidden;
+ color:#30255d;outline:none;cursor:pointer;touch-action:manipulation;
+ user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent
+}
+#powerOn .bootSheet{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;will-change:clip-path,opacity;
+ background:radial-gradient(ellipse at 50% 49%,#fff 19%,#fcfcff 54%,#eef1ff 92%,#e0e8ff)}
+#powerOn .bootSheet:after{
+ content:'';pointer-events:none;position:absolute;inset:0;
+ background:repeating-linear-gradient(180deg,#2c198507 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#ff475307 0 1px,#41bd8905 1px 2px,#524bd905 2px 3px)
+}
+#powerOn .bootEmblem{
+ position:absolute;width:min(76vw,141vh,1120px);aspect-ratio:1400/580;
+ transform-origin:center;will-change:transform,opacity
+}
+#powerOn .bootEmblem svg,#powerOn .returning svg{width:100%;height:100%;display:block;overflow:visible}
+#powerOn .bootMark{position:absolute;inset:0;transform:rotate(-3.2deg);isolation:isolate}
+#powerOn .bootLetter{
+ position:absolute;display:block;top:31.3793%;height:43.448%;transform-origin:50% 76%;
+ will-change:transform,opacity,filter;
+ animation:bootJump .61s var(--lag) cubic-bezier(.22,.62,.22,1) both,bootSpectrum .78s var(--lag) ease both,
+ bootGlint .35s calc(1.23s + var(--lag)*.42) ease-out forwards
+}
+#powerOn .bootLetter.hot{animation-name:bootPunch,bootSpectrum,bootGlint}
+@keyframes bootJump{
+ 0%{opacity:0;transform:translate3d(-17%,20%,0) scale(.51,.07)}
+ 19%{opacity:.94}
+ 45%{opacity:1;transform:translate3d(0,-9%,0) scale(.97,1.14)}
+ 63%{transform:translate3d(0,1%,0) scale(1.09,.92)}
+ 81%{transform:translate3d(0,-2%,0) scale(.99,1.03)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes bootPunch{
+ 0%{opacity:0;transform:translate3d(25%,-60%,0) scale(1.66) rotate(10deg)}
+ 22%{opacity:1}
+ 45%{opacity:1;transform:translate3d(0,1%,0) scale(1.1,.84)}
+ 67%{transform:translate3d(0,-6%,0) scale(.96,1.066)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes bootSpectrum{
+ 0%{filter:hue-rotate(135deg) saturate(1.6) brightness(1.55)}
+ 23%{filter:hue-rotate(155deg) saturate(1.75) brightness(1.38)}
+ 48%{filter:hue-rotate(255deg) saturate(1.48) brightness(1.26)}
+ 100%{filter:hue-rotate(360deg) saturate(1) brightness(1)}
+}
+@keyframes bootGlint{0%,100%{filter:none}36%{filter:brightness(1.53) saturate(.87)}}
+#powerOn .bootBird{position:absolute;z-index:2;left:42.9%;top:14.15%;width:14.2%;aspect-ratio:1;transform-origin:50% 100%;
+ animation:bootLand 1.31s cubic-bezier(.25,.55,.42,1) both}
+#powerOn .bootFly{position:absolute;inset:0;filter:drop-shadow(0 3px 0 #36267614);animation:bootPerch 1.85s 1.4s ease-in-out infinite;transform-origin:50% bottom}
+#powerOn .bootFly>svg{position:relative}
+#powerOn .bootPlume{display:block;position:absolute;top:59%;width:34.48%;height:37.93%;left:-9%}
+#powerOn .bootPlume.right{left:auto;right:-9%;scale:-1 1}
+#powerOn .bootPlume svg{transform-origin:81% 31%;animation:bootFlap .158s ease-in-out 6,bootFold .27s .948s ease-in-out forwards}
+@keyframes bootLand{
+ 0%{opacity:0;transform:translate3d(-293%,18%,0) rotate(-21deg) scale(.29)}
+ 12%{opacity:1}
+ 31%{transform:translate3d(-177%,-52%,0) rotate(8deg) scale(.74)}
+ 63%{transform:translate3d(-11%,-33%,0) rotate(-7deg) scale(1.03)}
+ 74%{transform:translate3d(0,1%,0) scale(1.16,.83)}
+ 87%{transform:translate3d(0,-4%,0) scale(.94,1.065)}
+ 100%{opacity:1;transform:none}
+}
+@keyframes bootFlap{0%,100%{transform:rotate(102deg)}50%{transform:rotate(-18deg)}}
+@keyframes bootFold{0%{transform:rotate(102deg)}70%{transform:rotate(-27deg)}100%{transform:rotate(-12deg)}}
+@keyframes bootPerch{50%{transform:scale(1.017,.976)}}
+#powerOn .bootStripe{position:absolute;top:78.5%;left:44%;width:12%;height:4.7%;display:flex;gap:4.5%;transform:skew(-22deg)}
+#powerOn .bootStripe i{width:21%;background:#ffc222;animation:powerKey .423s .87s var(--snap,ease-out) both}
+#powerOn .bootStripe i:nth-child(2){background:#ff5438;animation-delay:.95s}
+#powerOn .bootStripe i:nth-child(3){background:#33cfa5;animation-delay:1.03s}
+#powerOn .bootStripe i:nth-child(4){background:#5654e6;animation-delay:1.11s}
+@keyframes powerKey{from{transform:translate3d(0,120%,0) scale(.25);opacity:0}to{transform:none;opacity:1}}
+#powerOn .bootSpark{display:block;position:absolute;aspect-ratio:1;background:var(--star);translate:-50% -50%;
+ clip-path:polygon(50% 0,62% 35%,100% 50%,62% 64%,50% 100%,37% 64%,0 50%,37% 35%);
+ animation:bootGlimmer 1.54s var(--lag) both}
+@keyframes bootGlimmer{0%{scale:0;opacity:0}15%{scale:1.1;opacity:1}28%{scale:.68;opacity:1}74%{scale:.86;opacity:1}100%{scale:.12;opacity:0}}
+#powerOn .bootSkip{
+ font:630 clamp(.84rem,1.15vw,1.04rem)/1 Jakarta,system-ui,sans-serif;position:absolute;
+ right:max(2.5vw,env(safe-area-inset-right));bottom:max(2.5vh,env(safe-area-inset-bottom));
+ min-width:90px;min-height:44px;border-radius:22px;color:#605983;display:flex;gap:8px;
+ animation:bootHint .35s .36s ease-out both;transition:background .17s
+}
+#powerOn .bootSkip svg{width:1em;height:1em}
+#powerOn .bootSkip:hover{background:#6555cc13;color:#372692}
+#powerOn .bootSkip:focus-visible{outline:2px solid #5546cb}
+#powerOn.retract .bootSkip{visibility:hidden}
+#powerOn.waiting .bootStripe i{animation:waitKey .97s ease-in-out infinite}
+#powerOn.waiting .bootStripe i:nth-child(2){animation-delay:.09s}
+#powerOn.waiting .bootStripe i:nth-child(3){animation-delay:.18s}
+#powerOn.waiting .bootStripe i:nth-child(4){animation-delay:.27s}
+@keyframes waitKey{35%{translate:0 -34%;opacity:.43}}
+@keyframes bootHint{from{opacity:0}to{opacity:1}}
+@media(max-aspect-ratio:1/1){#powerOn .bootEmblem{width:98vw}}
+@media(max-width:540px){#powerOn .bootEmblem{width:100vw}#powerOn .bootSkip{right:3vw;bottom:max(15px,env(safe-area-inset-bottom))}}
+html.booting{background:#f8f8ff}
+html.booting body{overflow:hidden}
+html.booting #app,html.booting #splashAction{visibility:hidden!important}
+#powerOn .bootSound{right:auto;left:max(2.5vw,env(safe-area-inset-left));min-width:44px;width:44px}
+#powerOn .bootSound svg{width:21px;height:21px}
+#powerOn .bootSound[aria-pressed=true] .noSignal,#powerOn .bootSound[aria-pressed=false] .signal{display:none}
+#powerOn .bootBird.returning{animation:none;transform-origin:50% 50%;will-change:transform,opacity}
+#powerOn .returning .bootPlume svg{animation:bootFlap .161s ease-in-out reverse 3}
+#powerOn .returning .bootFly{animation:none}
+#powerOn.retract .bootSpark,#powerOn.retract .bootStripe{animation:none;opacity:0;transition:opacity .12s}
+
+@media(prefers-reduced-motion:no-preference){
+ .gaviEye{transform-box:fill-box;transform-origin:center;animation:gaviBlink 4.8s 1.25s infinite}
+ @keyframes gaviBlink{0%,4%,100%{scale:1}2%{scale:1 .06}}
+}

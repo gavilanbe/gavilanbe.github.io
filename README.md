@@ -12,59 +12,31 @@
 
 ## Cómo funciona
 
-- **Pantalla de título.** El emblema se monta, el logo cae letra a letra y espera un START. Al pulsarlo,
-  la cámara sale de dentro de la tele y descubre la habitación.
-- **La habitación** es una maqueta en corte de un dormitorio al atardecer, modelada por código con
-  pocos polígonos y color por vértice (three.js): la **gavilanbe 64** con su mando de tres cuernos
-  sobre la alfombra, la tele de tubo con Gavi (el gavilán de peluche) encima, la cama bajo la ventana
-  y una pared entera con la colección. El reloj marca la hora de verdad.
-- **La colección.** Una columna de baldas por modelo, con su placa y su color. Cada cartucho lleva la
-  captura del juego, su título y el sello del modelo; los de terminal, la marca `>_`. Al pasar el
-  ratón se asoman y dicen su nombre.
-- **Elegir.** Al tocar un cartucho sale volando, gira y entra en la consola; el que estaba dentro
-  vuelve a su balda. La tele arranca con el logo y enseña la carátula, y su resplandor toma el color
-  del modelo.
-- **START** (el botón, `↵` o tocar la pantalla de la tele) mete la cámara en la tele y abre el juego.
-  En los de terminal copia el `git clone`.
-- **Tres vistas** (Habitación, Colección, Consola; teclas `1` `2` `3`), flechas para cambiar de
-  cartucho o moverse por la pared, y `B` para volver.
-- **Buscar** (`/`): un panel con buscador, filtro por modelo y la lista completa. Lo que no coincide
-  se hunde en la pared. Es también la vía rápida en el móvil y lo que queda si no hay WebGL.
-- **Enlace directo**: `https://gavilanbe.github.io/#<slug>` abre con ese cartucho puesto.
+- **START** abre la habitación o enciende la portátil. Toca la animación de entrada, pulsa Intro o usa el botón Saltar para pasar directamente al título.
+- **Habitación** muestra la tele, la consola, las baldas y las mascotas. Arrastra para mover la cámara. Usa el ojo o pulsa E para encontrar los objetos interactivos. Pulsa N para cambiar la luz y M para el sonido.
+- **Estantería** agrupa los cartuchos por modelo. Busca por número o nombre, pulsa un cartucho para insertarlo o mantenlo pulsado para ver su ficha. Con el ratón puedes cogerlo y soltarlo sobre la ranura.
+- **Consola** permite girar la cámara, elegir carcasa, sacar el cartucho y usar el mando. La opción Portátil del escritorio abre ORBIT en 3D.
+- **Catálogo** filtra por modelo, género y plataforma. Guarda favoritos con el corazón. El número del lomo se conserva al filtrar y ordenar. El contador de navegación muestra la posición en los resultados actuales.
+- **Jugar** abre los juegos web en un reproductor. Los proyectos de terminal muestran las indicaciones y el enlace al repositorio. Los controles de cada juego dependen del proyecto.
+- Usa 1, 2, 3 y 4 para cambiar de vista. La tecla / abre la búsqueda y ? abre la guía.
+- Los enlaces directos como [Westie Ware](https://gavilanbe.github.io/#westieware) abren la colección con ese cartucho.
 
-### En el teléfono: gavilanbe POCKET
+### En el teléfono
 
-En pantallas de teléfono la sobremesa se queda en casa y sale la **portátil**, sobre el edredón de la
-misma habitación (`?pocket` y `?desktop` fuerzan una u otra):
+La [portátil](https://gavilanbe.github.io/?pocket) se adapta a la orientación. A o START abre el juego, B guarda un favorito, X enseña la ficha e Y elige al azar. SELECT abre el catálogo. Usa la cruceta para elegir otro título o saltar entre modelos.
 
-- **La consola funciona**: la cruceta cambia de cartucho (o desliza el dedo), arriba y abajo saltan de
-  modelo, **A** y START juegan, **B** abre el estuche y **SELECT** cambia el color de la carcasa.
-  La pantalla enseña la carátula y el cartucho se ve entero en la cuna de arriba.
-- **El estuche** hace de pared: una tira con dos cartuchos por fila, cada uno con su cinta con el
-  nombre, y una placa por modelo. Se arrastra con inercia y los chips de arriba saltan de modelo.
-  Al tocar un cartucho, la consola sube a por él: vuela, entra de golpe y arranca.
+Mantén pulsado el cartucho superior para extraerlo, desliza a los lados y suelta para insertarlo. Gavi cambia la carcasa. Desde el menú se puede entrar en la habitación. Los enlaces `?pocket` y `?desktop` fuerzan cada modalidad.
 
-Las versiones anteriores siguen en las etiquetas git (`pocket-v8` y anteriores); la primera, en
-[`/classic/`](https://gavilanbe.github.io/classic/).
+La versión [clásica](https://gavilanbe.github.io/classic/) sigue disponible. El código de la habitación anterior se conserva en [g64/](g64/).
 
 ## Desarrollo
 
-El código vive en [`g64/`](g64/): `kit.js` (herramientas de modelado), `cart.js`, `console.js`,
-`tv.js`, `room.js` (las piezas), `scene.js` (luz, cámara, vuelo) y `main.js` (interfaz); la versión de
-bolsillo son `handheld.js` (la portátil) y `pocket.js` (su escena y el estuche).
-`g64/index.html` es la página de desarrollo, que carga los módulos sueltos; la de la raíz y
-`lib/g64/` **se generan** con `npm run bundle`.
-
-- Para trabajar: `python3 -m http.server 4391` y abrir `http://127.0.0.1:4391/g64/`.
-  `g64/lab.html?a=cart` (o `console`, `tv`) enseña una pieza suelta.
-- `npm run bundle`: empaqueta `g64/` con three.js en `lib/g64/` y regenera `index.html`.
-  **Hay que ejecutarlo antes de publicar** cualquier cambio en `g64/` o `editions.js`.
-- `npm ci && npm test`: regresiones sin navegador (datos, miniaturas, ediciones, ids, que el paquete
-  esté al día y que la colección quepa en la pared).
-- `npm run smoke`: prueba en Chromium (Playwright), escritorio y móvil, sobre la página empaquetada.
-  Con `-- --shots` deja capturas en `dist/smoke/`. Para mirar a ojo: `node scripts/pocket-shot.mjs`
-  (teléfono, con `pocket-sheet.mjs` para la hoja de contactos) y `node scripts/desk-shot.mjs`. La primera vez: `npx playwright install chromium`.
-- `npm run thumbs`: miniaturas pequeñas (`thumbs/s/*.webp`, 320×200); necesita ImageMagick.
+- La aplicación vive en [studio/src/](studio/src/). La plantilla y las hojas de estilo están en [studio/web/](studio/web/). El catálogo se construye a partir de `data.js`, `editions.js` y `studio/notes.json`.
+- Instala con `npm ci`. Tras editar el código, estilos, modelos o reseñas, ejecuta `npm run bundle` para regenerar `index.html` y `lib/collection/`. Los nombres de los recursos incluyen una versión derivada del contenido.
+- `npm run build` también prepara la carpeta `dist/`. Para probarla, ejecuta `python3 -m http.server 4391 --bind 127.0.0.1 --directory dist` y abre [la portada local](http://127.0.0.1:4391/).
+- `npm test` comprueba catálogo, recursos, numeración, geometría de inserción, compilación y edición clásica. `npm run smoke` comprueba la navegación, el catálogo, la inserción y la apertura del reproductor en Chromium. La primera vez ejecuta `npx playwright install chromium`.
+- En la versión anterior, `npm run bundle:legacy` genera `legacy.html` y `lib/g64/`. Para probar esa edición con Chromium se mantiene `npm run smoke:legacy`. El laboratorio antiguo sigue en `g64/lab.html?a=cart` con las dependencias instaladas.
+- `npm run thumbs` genera las miniaturas WebP de 320 × 200 con ImageMagick. Las fuentes y Three.js se sirven en el propio sitio. Sus licencias están en [assets/collection/licenses/](assets/collection/licenses/).
 
 ## Añadir un juego
 
@@ -94,10 +66,9 @@ bolsillo son `handheld.js` (la portátil) y `pocket.js` (su escena y el estuche)
 **Un modelo nuevo** es una línea en `EDITIONS` de [`editions.js`](editions.js) (nombre, color del
 plástico, color de fondo, tinta y material) y después `npm run bundle`.
 
-**La pared está llena**: son 17 columnas de seis cartuchos (la estantería ya se corrió una columna a la
-izquierda, hasta el mueble de la tele) y la colección ocupa las 17. Cuando un modelo necesite una
-columna más, `npm test` avisará y habrá que ampliarla en `g64/room.js` (más filas o cartuchos algo
-más pequeños).
+La ficha puede incluir `genre` y `short` en [studio/notes.json](studio/notes.json). Si se omiten, se usa «Otros» y la descripción de `data.js`. Ejecuta `npm run bundle` después de cambiar las reseñas.
+
+La estantería tiene una balda por modelo. Comprueba visualmente la distribución al añadir ediciones o ampliar una balda. La edición anterior, que también utiliza los datos de la colección, tiene espacio para 17 columnas de seis cartuchos.
 
 El cartucho **TRAZO** es de edición `astra` (plástico fosforito) y se publica en [gavilanbe.github.io/trazo/](https://gavilanbe.github.io/trazo/). Su código vive en [gavilanbe/trazo](https://github.com/gavilanbe/trazo).
 

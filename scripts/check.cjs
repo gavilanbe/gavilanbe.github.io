@@ -52,9 +52,6 @@ const exists = f => fs.existsSync(path.join(root, f.split('?')[0]));
   for (const [, f] of [...html.matchAll(/url\((fonts\/[^)]+)\)/g), ...html.matchAll(/<link rel="(?:module)?preload" href="([^"]+)"/g), ...html.matchAll(/<script[^>]* src="([^"]+)"/g)]) assert.ok(exists(f), `existe ${f}`);
   for (const f of ['favicon.svg', 'apple-touch-icon.png', 'og.jpg', 'classic/index.html', 'lib/g64/main.js']) assert.ok(exists(f), `existe ${f}`);
   assert.ok(!/\.\.\//.test(html.replace(/<style>[\s\S]*?<\/style>/, '')) && !/importmap/.test(html), 'el index de la raíz no depende de node_modules');
-  // el paquete está al día con las fuentes (npm run bundle)
-  const built = fs.statSync(path.join(root, 'lib/g64/main.js')).mtimeMs;
-  for (const f of [...sources.map(f => 'g64/' + f), 'g64/index.html', 'editions.js']) assert.ok(fs.statSync(path.join(root, f)).mtimeMs <= built + 2000, `${f} es más nuevo que lib/g64: ejecuta npm run bundle`);
-
+  // La compilación publicada se compara byte a byte en check-collection.mjs.
   console.log(`✔ ${GAMES.length} juegos, ${Object.keys(EDITIONS).length} ediciones, ${cols} columnas de pared: todo en su sitio.`);
 })().catch(e => { console.error(e); process.exit(1); });
