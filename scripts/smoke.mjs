@@ -104,7 +104,8 @@ for (const [name, viewport, mobile] of [['escritorio', {width: 1440, height: 900
     await page.locator('#jump .chip').nth(2).click(); await page.waitForTimeout(900);
     assert.ok(await page.evaluate(() => G64.room.debug.scroll > .5), 'los saltos por modelo mueven el estuche');
     await page.evaluate(() => { G64.room.debug.scroll = 0; }); await page.waitForTimeout(400);
-    await page.touchscreen.tap(viewport.width * .72, viewport.height * .3); await page.waitForTimeout(4200);
+    // La primera edición puede tener un único cartucho, en la ranura izquierda.
+    await page.touchscreen.tap(viewport.width * .28, viewport.height * .3); await page.waitForTimeout(4200);
     assert.notEqual(await page.evaluate(() => G64.current.name), 'glup', 'tocar un cartucho del estuche lo mete en la consola');
     assert.equal(await page.evaluate(() => G64.room.station), 'tv', 'y la consola vuelve a la mano');
     await page.evaluate(() => G64.select(G64.byName.get('glup'))); await page.waitForTimeout(1800);
