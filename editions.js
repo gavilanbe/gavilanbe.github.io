@@ -4,6 +4,7 @@
 export const EDITIONS = {
   'fable-5.2': {model: 'Fable 5.2', name: 'Coral',        plastic: '#ff7a5c', studio: '#ffb9a3', ink: '#8f1f0c', mat: {rough: .5, coat: .25}},
   'opus-5.5':  {model: 'Opus 5.5',  name: 'Holográfico',  plastic: '#ebe4f7', studio: '#e6c3ee', ink: '#6a2a94', mat: {rough: .16, coat: 1, irid: 1}},
+  'astra-6.3': {model: 'Astra 6.3', name: 'Lima',         plastic: '#b5ef50', studio: '#d9f799', ink: '#315704', mat: {rough: .28, coat: .72, glow: '#2c3d04'}},
   'astra':     {model: 'Astra',     name: 'Fosforito',    plastic: '#b9f02a', studio: '#cdee7a', ink: '#2f5a06', mat: {rough: .3, coat: .7, glow: '#2c3d04'}},
   'fable-5.1': {model: 'Fable 5.1', name: 'Hielo',        plastic: '#9bd6f6', studio: '#b4def4', ink: '#0d5a80', mat: {rough: .1, coat: 1, opacity: .66, board: '#17506f'}},
   'fable':     {model: 'Fable 5',   name: 'Uva atómica',  plastic: '#7a4be6', studio: '#bba5f5', ink: '#43179a', mat: {rough: .12, coat: 1, opacity: .8, board: '#22104f'}, dark: true},

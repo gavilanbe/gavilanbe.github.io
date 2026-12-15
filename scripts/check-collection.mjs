@@ -7,7 +7,7 @@ import {artifacts} from './bundle.mjs'
 import {EDITIONS} from '../editions.js'
 import {catalog} from '../studio/catalog.js'
 import {resolution} from '../studio/src/resolution.js'
-import {collection,matches} from '../studio/src/collection.js'
+import {collection,matches,byModel} from '../studio/src/collection.js'
 import {glyph} from '../studio/src/glyphs.js'
 import {handheldHTML} from '../studio/src/mobile.js'
 import {bootArt} from '../studio/src/bootArt.js'
@@ -25,6 +25,12 @@ const ordered=collection([...data],EDITIONS)
 for(const [i,g] of ordered.entries()){
  assert.ok(g.genre&&g.short&&g.edition&&g.thumb)
  assert.ok(matches(g,'#'+g.serial))
+ assert.ok(byModel(g,g.model))
+ if(g.also){
+  assert.ok(byModel(g,g.also.model))
+  assert.ok(matches(g,EDITIONS[g.also.model].model))
+  assert.equal(g.modelLabel,g.edition.model+' + '+EDITIONS[g.also.model].model)
+ }
  assert.equal(Number(g.serial),i+1)
  for(const path of [g.thumb,g.preview].filter(Boolean))assert.ok(existsSync(path.split('?')[0]),path)
 }

@@ -56,6 +56,13 @@ export function cartLabel(c,game,img,foil=false){
  const shade=c.createLinearGradient(0,316,0,470)
  shade.addColorStop(0,'#0000');shade.addColorStop(1,'#0e07183d')
  c.fillStyle=shade;c.fillRect(0,316,800,154)
+ if(game.new){
+  c.save();c.translate(705,58);c.rotate(.095)
+  c.beginPath();c.roundRect(-81,-28,162,56,13)
+  c.lineWidth=7;c.strokeStyle='#331829';c.stroke();c.fillStyle='#ffcd48';c.fill()
+  c.font='900 35px Arial';c.fillStyle='#331829';c.textAlign='center';c.fillText('NUEVO',0,13,141)
+  c.restore()
+ }
  c.fillStyle=e.plastic;c.fillRect(0,467,800,6)
  c.font='900 italic 46px Arial';c.fillStyle='#fff9e7';c.fillText(game.label.toUpperCase(),23,521,572)
  c.textAlign='right';c.font='bold 34px Arial';c.fillStyle=e.dark?'#fff5b4':e.studio
@@ -183,7 +190,15 @@ export function gamePack(scene,art,display=false,portable=false){
   c.fillStyle=m.dark?'#fff3c9':m.studio
   c.beginPath();c.roundRect(9,8,147,100,18);c.fill()
   c.fillStyle='#1b1229';c.font='900 83px Arial';c.textAlign='center';c.fillText(game.serial,82,88,133)
-  c.fillStyle='#fff5da';c.font='900 69px Arial';c.fillText(m.model.toUpperCase(),363,84,376)
+  c.fillStyle='#fff5da'
+  if(game.secondary){
+   c.font='900 48px Arial'
+   c.fillText(m.model.toUpperCase(),363,51,376)
+   c.fillStyle=game.secondary.studio
+   c.fillText('+ '+game.secondary.model.toUpperCase(),363,99,376)
+  }else{
+   c.font='900 69px Arial';c.fillText(m.model.toUpperCase(),363,84,376)
+  }
   if(backplate){
    const rear=backplate.image.getContext('2d')
    rear.fillStyle='#25233b';rear.fillRect(0,105,512,215)
@@ -194,7 +209,7 @@ export function gamePack(scene,art,display=false,portable=false){
    for(let i=0;i<53;i++)rear.fillRect(35+i*6,186,1+(i*i+Number(game.serial)*i)%5,62)
    rear.font='900 65px Arial';rear.textAlign='right';rear.fillText(game.serial,478,240,97)
    rear.textAlign='left';rear.font='bold 22px monospace'
-   rear.fillText('G64  /  '+m.model.toUpperCase()+'  /  '+game.serial,35,288,430)
+   rear.fillText('G64  /  '+game.modelLabel.toUpperCase()+'  /  '+game.serial,35,288,430)
    backplate.needsUpdate=true
   }
   stamp.needsUpdate=true

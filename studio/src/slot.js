@@ -73,8 +73,8 @@ export function cartridgeSlot({host,display,fx,step}){
   if(!game)return
   hand.style.setProperty('--label',game.edition.plastic)
   hand.style.setProperty('--labelInk',game.edition.dark?'#fff':game.edition.ink)
-  $('pLabel').textContent='#'+game.serial+' · '+game.edition.model
-  door.setAttribute('aria-label',startEmpty?'Elegir cartucho':'Cambiar cartucho #'+game.serial+' · '+game.caption+' · '+game.edition.model)
+  $('pLabel').textContent='#'+game.serial+' · '+game.modelLabel
+  door.setAttribute('aria-label',startEmpty?'Elegir cartucho':'Cambiar cartucho #'+game.serial+' · '+game.caption+' · '+game.modelLabel)
  }
  function resetExit(){
   if(!inside)return

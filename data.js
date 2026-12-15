@@ -65,6 +65,23 @@ const GAMES = [
     "model": "opus-4.6"
   },
   {
+    "name": "cascabillo",
+    "title": "🍂 Cascabillo · y la hoja que no cae",
+    "tagline": "Cuando la Encina daba dos golpes, trece bellotas contestaban. Hoy solo suena una. Recorre doce escenarios en 3D con La Marcescente, una hoja que habla. Aprende a rodar, a planear y a levantar vendavales mientras buscas a tus hermanas.",
+    "type": "web",
+    "play": "https://gavilanbe.github.io/cascabillo/",
+    "repo": "https://github.com/gavilanbe/cascabillo",
+    "thumb": "thumbs/cascabillo.jpg",
+    "wip": false,
+    "new": true,
+    "kind": "juego",
+    "model": "fable-5.2",
+    "also": {
+      "model": "astra-6.3",
+      "note": "con"
+    }
+  },
+  {
     "name": "ceba",
     "title": "🧅 CEBA",
     "tagline": "Aventura 3D tipo Ocarina en un mundo-cebolla donde no llueve: toda el agua la ha llorado alguien. Ceba, la cebolla dulce, pierde capas para encoger, hacer llorar a plagas y estatuas y dejar mudas que pesan. Arte estilo picoCAD con paleta PICO-8, pueblo, mazmorra con enigmas, jefa y un menú de pausa que se pela capa a capa.",
@@ -545,7 +562,6 @@ const GAMES = [
     "repo": "https://github.com/gavilanbe/pantastic",
     "thumb": "thumbs/pantastic.jpg",
     "wip": false,
-    "new": true,
     "kind": "juego",
     "model": "fable-5.2"
   },

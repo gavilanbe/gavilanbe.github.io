@@ -3,7 +3,7 @@ import {createPortable,nextModel} from './mobile.js'
 import {manual,chooseGuide} from './manual.js'
 import {glyph} from './glyphs.js'
 import {cap,feedback,discovery,previewGesture} from './controls.js'
-import {collection,byTitle,matches} from './collection.js'
+import {collection,byTitle,byModel,matches} from './collection.js'
 import {finishes} from './finishes.js'
 
 const $=id=>document.getElementById(id), all=(s,root=document)=>[...root.querySelectorAll(s)]
@@ -80,7 +80,7 @@ function followShelf(){
  else setSequence()
 }
 const gameMap=new Map(games.map(g=>[g.name,g])), liked=new Set(read('favorites',[]))
-let historyList=read('recent',[]),current=gameMap.get(location.hash.slice(1))||gameMap.get('nagu-gavi')||games[0],page='home',focused=false,model=null,paint=read('finish',0)
+let historyList=read('recent',[]),current=gameMap.get(location.hash.slice(1))||games.find(g=>g.new&&g.type==='web'&&!g.wip)||gameMap.get('nagu-gavi')||games[0],page='home',focused=false,model=null,paint=read('finish',0)
 let lastPage='home',lastScroll=0,previousCard=null
 const esc=escapeHTML, reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const scrollBehavior=()=>reduce.matches?'instant':'smooth'
@@ -237,7 +237,7 @@ function roomEvent(type,param,x,y){
    if(typeof param==='string'){hint.textContent=param;hint.classList.remove('artHint')}
    else if(hint.dataset.slug!==param.name||!hint.classList.contains('artHint')){
     hint.classList.add('artHint');hint.dataset.slug=param.name
-    hint.innerHTML='<img alt="" src="'+param.thumb+'"><div>'+'#'+param.serial+' · '+esc(param.caption)+'<small>'+esc(param.edition.model)+' · '+esc(param.genre)+'</small></div>'
+    hint.innerHTML='<img alt="" src="'+param.thumb+'"><div>'+'#'+param.serial+' · '+esc(param.caption)+'<small>'+esc(param.modelLabel)+' · '+esc(param.genre)+'</small></div>'
    }
    hint.style.left=Math.max(hint.offsetWidth/2+10,Math.min(innerWidth-hint.offsetWidth/2-10,x))+'px'
    hint.style.top=(y<hint.offsetHeight+31?y+hint.offsetHeight+27:y-23)+'px';break
@@ -337,7 +337,7 @@ function switchTo(which,game,id){
 function syncTitle(){
  const g=current,screen=$('specTitle'),mobile=innerWidth<630
  if(viewpoint==='mobile'&&sequence.includes(g))portable.render(g,sequence,sequenceTitle,liked.has(g.name))
- $('specModel').textContent='#'+g.serial+' · '+g.edition.model
+ $('specModel').textContent='#'+g.serial+' · '+g.modelLabel
  $('specDisc').style.background=g.edition.plastic
  $('specGenre').textContent=g.wip?'En desarrollo':g.genre+(g.type==='terminal'?' · Terminal':'')
  screen.innerHTML=g.caption.split('&').map(esc).join('<em>&amp;</em>')
@@ -384,7 +384,7 @@ function favoriteMarkup(g){
 }
 function tile(g,inGrid=false){
   return '<article class="item" data-id="'+g.name+'"><button class="cartBtn" data-cart="'+g.name+'" title="'+esc(g.full)+'">'+cartridge(g)+'<span class="name">'+esc(g.caption)+'</span></button>'+
-    (inGrid?favoriteMarkup(g)+'<div class="tileinfo"><span>'+esc(g.edition.model)+'</span> · '+(g.wip?'En desarrollo':g.type==='terminal'?'Terminal':g.genre)+'</div>':'')+'</article>'
+    (inGrid?favoriteMarkup(g)+'<div class="tileinfo"><span>'+esc(g.modelLabel)+'</span> · '+(g.wip?'En desarrollo':g.type==='terminal'?'Terminal':g.genre)+'</div>':'')+'</article>'
 }
 let compact=false
 function heading(g){
@@ -460,7 +460,7 @@ function select(g,initial=false){
   }
   if(changed||initial||model?.inserted===false)model?.select(g,initial||viewpoint!=='pocket')
   if(viewpoint!=='mobile'&&(changed||initial||bedroom?.inserted===false))bedroom?.select(g,initial||viewpoint==='pocket')
-  $('model').textContent=g.edition.model
+  $('model').textContent=g.modelLabel
   $('genre').textContent=g.wip?'En desarrollo':g.genre+(g.type==='terminal'?' · Terminal':'')
   $('subtitle').textContent=g.sub
   $('synopsis').textContent=g.short
@@ -529,7 +529,7 @@ function clearFilters(){
 function drawGrid(){
   const q=normalize($('query').value),edition=$('models').value,genre=$('genres').value,platform=$('platform').value,order=$('order').value
   let list=games.filter(g=>(page!=='favs'||liked.has(g.name))&&matches(g,q)
-    &&(!edition||g.model===edition||g.also?.model===edition)&&(!genre||genre===g.genre)&&(!platform||g.type===platform))
+    &&byModel(g,edition)&&(!genre||genre===g.genre)&&(!platform||g.type===platform))
   if(order==='alpha')list.sort(byTitle)
   if(order==='desc')list.sort((a,b)=>byTitle(b,a))
   if(order==='last')list.sort((a,b)=>(historyList.indexOf(a.name)+1||500)-(historyList.indexOf(b.name)+1||500))
@@ -577,9 +577,8 @@ function detail(g=current){
   const cli=g.type==='terminal'
   const fromList=page!=='home'||viewpoint==='pocket'&&g!==current
   const insert=fromList||(viewpoint==='pocket'?model&&!model.inserted:g!==current||viewpoint!=='mobile'&&!bedroom?.inserted)
-  const extra=g.also?' + '+editions[g.also.model].model:''
   dialog('<section class="sheet"><div class="visual" style="--wash:'+g.edition.studio+'">'+cartridge(g,true)+'</div><div class="bio">'+
-    '<div class="meta"><i class="speed"></i>'+'#'+g.serial+' · '+esc(g.edition.model+extra)+' · '+esc(g.genre)+'</div><h2 id="modalName">'+esc(g.full)+'</h2><p>'+esc(g.tagline)+'</p>'+
+    '<div class="meta"><i class="speed"></i>'+'#'+g.serial+' · '+esc(g.modelLabel)+' · '+esc(g.genre)+'</div><h2 id="modalName">'+esc(g.full)+'</h2><p>'+esc(g.tagline)+'</p>'+
     (cli?'<section class="instructions"><h3>Juego de terminal</h3><p>Clona el repositorio y sigue las instrucciones de su README para instalarlo y jugar.</p><div class="clone"><code>git clone '+esc(g.repo)+'.git</code><button class="round" data-do="copy" aria-label="Copiar comando">'+icon('copy')+'</button></div></section>':'')+
     (g.wip?'<div class="instructions"><h3>En desarrollo</h3><p>Faltan recursos para jugar. Puedes consultar el proyecto en GitHub.</p></div>':'')+
     '<div class="modaltools">'+(insert?'<button class="primary" data-do="'+(fromList||viewpoint==='pocket'?'choosePreview':viewpoint==='shelf'?'insertPak':'remove')+'">'+icon('put')+'Insertar</button>':cli||g.wip?'':'<button class="primary" data-do="play">'+$('play').innerHTML+'</button>')+

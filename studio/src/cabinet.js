@@ -2,7 +2,7 @@ import {cap} from './controls.js'
 import * as T from 'three'
 import {gamePack} from './pack.js'
 import {lightbox} from './console.js'
-import {byTitle,matches} from './collection.js'
+import {byTitle,byModel,matches} from './collection.js'
 import {timber} from './kit.js'
 
 const $=id=>document.getElementById(id)
@@ -80,7 +80,7 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
  function drawModels(){
   const matching=games.filter(test)
   series.innerHTML=models.map(id=>{
-   const e=editions[id],count=matching.filter(g=>!id||id===g.model).length
+   const e=editions[id],count=matching.filter(g=>byModel(g,id)).length
    return '<button data-line="'+id+'" aria-pressed="'+(filter===id)+'">'+(e?'<i style="--dye:'+e.plastic+'"></i>':icon('grid'))+'<span>'+(e?esc(e.model):'Todos')+'</span><b>'+count+'</b></button>'
   }).join('')
  }
@@ -140,7 +140,7 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
   if(!g)return
   const placed=loaded()&&getCurrent()===g
   $('pickNum').textContent='#'+g.serial
-  $('pickMeta').textContent=g.edition.model+' · '+g.genre+' · '+mediaName(g)
+  $('pickMeta').textContent=g.modelLabel+' · '+g.genre+' · '+mediaName(g)
   $('pickName').textContent=g.full
   $('pickName').title=g.full
   $('pickCount').textContent=format(active.i+1)+' / '+format(list.length)
@@ -170,12 +170,12 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
   clearTimeout(hoverTimer);hovered=null
   drawModels()
   const g=target||active?.game||getCurrent()
-  list=games.filter(g=>(!filter||g.model===filter)&&test(g))
+  list=games.filter(g=>byModel(g,filter)&&test(g))
   if($('sortPak').value!=='number')list.sort(sorter())
   grid.innerHTML=list.map((game,i)=>{
    const equipped=getCurrent()===game&&loaded()
    const flag=game.wip?'WIP':game.type==='terminal'?'&gt;_':''
-   return '<button class="bay" data-pak="'+game.name+'" tabindex="-1" aria-label="'+esc(game.serial+' · '+game.full+' · '+game.edition.model+' · '+mediaName(game)+(equipped?' · En consola':''))+'" style="--n:'+i+';--dye:'+game.edition.plastic+'">'+
+   return '<button class="bay" data-pak="'+game.name+'" tabindex="-1" aria-label="'+esc(game.serial+' · '+game.full+' · '+game.modelLabel+' · '+mediaName(game)+(equipped?' · En consola':''))+'" style="--n:'+i+';--dye:'+game.edition.plastic+'">'+
     '<span class="nest"><span class="mold"></span>'+
     (equipped?'<span class="placed">'+icon('pad')+' En consola</span>':flag?'<span class="cli">'+flag+'</span>':'')+
     '<span class="tagged" '+(liked.has(game.name)?'':'hidden')+'>'+icon('heart')+'</span></span>'+
@@ -198,8 +198,8 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
    paint=showcase(canvas,art,cover,queue)
    requestAnimationFrame(wood)
   }catch(e){console.warn('Carátulas planas',e)}
-  if(id!==undefined){reset();filter=id;game=games.find(g=>g.model===id)}
-  else if(game||!test(getCurrent())||filter&&getCurrent().model!==filter)reset()
+  if(id!==undefined){reset();filter=id;game=games.find(g=>byModel(g,id))}
+  else if(game||!test(getCurrent())||!byModel(getCurrent(),filter))reset()
   const target=game||getCurrent()
   shown=true;wrap.hidden=false;wrap.dataset.night=isNight()
   fill(target)
@@ -253,7 +253,7 @@ export function cabinet({games,editions,liked,esc,icon,art,cover,event,getCurren
  series.addEventListener('click',e=>{
   const el=e.target.closest('[data-line]');if(!el)return
   filter=el.dataset.line;event('pop')
-  fill(games.filter(g=>(!filter||g.model===filter)&&test(g)).sort(sorter())[0])
+  fill(games.filter(g=>byModel(g,filter)&&test(g)).sort(sorter())[0])
   series.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
  })
  q.addEventListener('input',()=>{fill()})
