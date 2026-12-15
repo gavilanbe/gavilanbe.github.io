@@ -74,7 +74,7 @@ plástico, color de fondo, tinta y material) y después `npm run bundle`.
 
 La ficha puede incluir `genre` y `short` en [studio/notes.json](studio/notes.json). Si se omiten, se usa «Otros» y la descripción de `data.js`. Ejecuta `npm run bundle` después de cambiar las reseñas.
 
-La estantería tiene una balda por modelo. Comprueba visualmente la distribución al añadir ediciones o ampliar una balda. La edición anterior, que también utiliza los datos de la colección, tiene espacio para 17 columnas de seis cartuchos.
+La estantería tiene una balda por modelo. Comprueba visualmente la distribución al añadir ediciones o ampliar una balda. La edición anterior, que también utiliza los datos de la colección, tiene espacio para 18 columnas de seis cartuchos.
 
 El cartucho **TRAZO** es de edición `astra` (plástico fosforito) y se publica en [gavilanbe.github.io/trazo/](https://gavilanbe.github.io/trazo/). Su código vive en [gavilanbe/trazo](https://github.com/gavilanbe/trazo).
 

@@ -75,11 +75,7 @@ const GAMES = [
     "wip": false,
     "new": true,
     "kind": "juego",
-    "model": "fable-5.2",
-    "also": {
-      "model": "astra-6.3",
-      "note": "con"
-    }
+    "model": "astra-6.3"
   },
   {
     "name": "ceba",
