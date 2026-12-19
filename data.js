@@ -73,7 +73,7 @@ const GAMES = [
     "repo": "https://github.com/gavilanbe/cascabillo",
     "thumb": "thumbs/cascabillo.jpg",
     "wip": false,
-    "new": true,
+    "new": false,
     "kind": "juego",
     "model": "astra-6.3"
   },
@@ -380,6 +380,19 @@ const GAMES = [
     "wip": false,
     "kind": "juego",
     "model": "opus-4.8"
+  },
+  {
+    "name": "la-ballena-alegre",
+    "title": "🐋 La Ballena Alegre · Hasta Navidad",
+    "tagline": "Viladecans, julio de 2005. Bruna y Mar se han prometido guardar el verano en una cinta. Recorre el camping en bici, pasa por la piscina y graba cinco sonidos antes de la verbena.",
+    "type": "web",
+    "play": "https://gavilanbe.github.io/la-ballena-alegre/",
+    "repo": "https://github.com/gavilanbe/la-ballena-alegre",
+    "thumb": "thumbs/la-ballena-alegre.jpg",
+    "wip": false,
+    "new": true,
+    "kind": "juego",
+    "model": "astra-6.3"
   },
   {
     "name": "lane-catcher",
