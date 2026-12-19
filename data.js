@@ -384,11 +384,11 @@ const GAMES = [
   {
     "name": "la-ballena-alegre",
     "title": "🐋 La Ballena Alegre · Hasta Navidad",
-    "tagline": "Viladecans, julio de 2005. Bruna y Mar se han prometido guardar el verano en una cinta. Recorre el camping en bici, pasa por la piscina y graba cinco sonidos antes de la verbena.",
+    "tagline": "Viladecans, julio de 2005. Anahí y Mar se han prometido guardar el verano en una cinta. Recorre el camping en bici, pasa por la piscina y graba cinco sonidos antes de la verbena.",
     "type": "web",
     "play": "https://gavilanbe.github.io/la-ballena-alegre/",
     "repo": "https://github.com/gavilanbe/la-ballena-alegre",
-    "thumb": "thumbs/la-ballena-alegre.jpg",
+    "thumb": "thumbs/la-ballena-alegre.jpg?v=614",
     "wip": false,
     "new": true,
     "kind": "juego",
