@@ -141,6 +141,19 @@
   "model": "opus-4.7"
  },
  {
+  "name": "covada",
+  "title": "🥚 COVADA",
+  "tagline": "RPG de criar, atrapar y entrenar bestias en un Baix Llobregat inventado. Te toca un huevo al azar y ocho pueblos por delante, del delta a la sierra.",
+  "type": "web",
+  "play": "https://gavilanbe.github.io/covada/",
+  "repo": "https://github.com/gavilanbe/covada",
+  "thumb": "thumbs/covada.jpg",
+  "wip": false,
+  "kind": "juego",
+  "model": "opus-5.6",
+  "new": true
+ },
+ {
   "name": "cuchi",
   "title": "🕳️ CỦ CHI",
   "tagline": "Eres un guerrillero de Củ Chi: cava túneles a lo Fallout Shelter, cocina sin humo, arma púas y embosca a las patrullas desde trampillas ocultas. Sobrevive a los B-52, el gas y las ratas de túnel 21 días hasta el Tết.",

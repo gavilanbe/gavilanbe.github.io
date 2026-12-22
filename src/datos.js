@@ -13,7 +13,7 @@ export const MODELOS=[
 ];
 const nombreModelo=id=>{const m=MODELOS.find(m=>m.ids.includes(id));return m?.ns?.[m.ids.indexOf(id)]||m?.n||id};
 // Juegos con controles táctiles comprobados. v = vertical, h = apaisado.
-const MOVIL={barcanueva:'v',bitxo:'v',ceba:'h','chef-game':'v',chromara:'v',cuchi:'v','gacha-zoo':'v',glup:'h',kaizen:'v','la-ballena-alegre':'v',makinamon:'v','makinamon-pulso':'v','msemmen-clicker':'v','nagu-gavi':'h',nahugavi:'h',pantastic:'v',poketaktiks:'h',stratecorum:'h','poke-autobattler':'v','poke-wars':'h','rana-gba':'h','spore-quest':'v','sprout-game':'v','srak-l-zit':'v','srak-l-zit-2':'h',tamamon:'v','terminal-mundo':'v',torremon:'v',trazo:'h',westieware:'v'};
+const MOVIL={barcanueva:'v',bitxo:'v',ceba:'h','chef-game':'v',chromara:'v',covada:'v',cuchi:'v','gacha-zoo':'v',glup:'h',kaizen:'v','la-ballena-alegre':'v',makinamon:'v','makinamon-pulso':'v','msemmen-clicker':'v','nagu-gavi':'h',nahugavi:'h',pantastic:'v',poketaktiks:'h',stratecorum:'h','poke-autobattler':'v','poke-wars':'h','rana-gba':'h','spore-quest':'v','sprout-game':'v','srak-l-zit':'v','srak-l-zit-2':'h',tamamon:'v','terminal-mundo':'v',torremon:'v',trazo:'h',westieware:'v'};
 const SIN_VIDEO=new Set(['dakino','png-to-svg-app','la-ballena-alegre','gomi','monster-battler','pokechess','ceba','chef-game']);
 // Sin captura: la portada se dibuja. Averiados: su página publicada no arranca.
 const ARTE=new Set(['multiblex','sprout-gbc','dakino']);const ROTOS=new Set(['dakino']);
