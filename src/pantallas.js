@@ -6,7 +6,7 @@ const F=`varying vec2 u;varying vec3 n,vv;uniform sampler2D a,b;uniform float va
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  vec3 dec(vec3 c,float v){return v>.5?mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(.04045,c)):c;}
  vec3 lee(vec2 q){return mix(dec(texture2D(a,q).rgb,va),dec(texture2D(b,q).rgb,vb),k);}
- void main(){vec2 q=u;if(giro>.5)q=vec2(1.-u.y,u.x);q.y=1.-q.y;vec2 q0=q;
+ void main(){vec2 q=u;if(giro>.5)q=vec2(u.y,1.-u.x);q.y=1.-q.y;vec2 q0=q;
   float ab=tubo*smoothstep(0.,.35,enc),hz=mix(1.,mix(.004,1.,smoothstep(.25,1.,enc)),tubo),wx=mix(1.,smoothstep(0.,.3,enc),tubo);
   vec2 z=vec2((q.x-.5)/max(wx,.001)+.5,(q.y-.5)/hz+.5);float den=step(0.,z.x)*step(z.x,1.)*step(0.,z.y)*step(z.y,1.);
   float r=ruido;z.x+=(h(vec2(floor(z.y*90.),floor(t*30.)))-.5)*.05*r;z.y=fract(z.y+r*.25*step(.6,h(vec2(floor(t*14.),2.))));
@@ -38,7 +38,7 @@ export let tele,pc,por;
 const W=1040,H=684;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');let ct;
 export const term={j:null,t:0,lin:[],img:null,ult:-1,n0:0};const MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 const cara=(X,Y,s)=>{CARA.forEach((c,i)=>{x.save();x.translate(X+(i%3)*106*s,Y+(i/3|0)*106*s);x.scale(s,s);x.beginPath();x.roundRect(0,0,100,100,9);x.fillStyle=c.f;x.fill();x.clip();for(const[k,d]of c.c){x.fillStyle=k;x.fill(new Path2D(d))}x.restore()})};
-export function comandosDe(j){return[`git clone ${j.repo}.git`,`cd ${j.repo.split('/').pop()}`,...j.cmd]}
+export function comandosDe(j){return[`git clone ${j.repo}`,`cd ${j.repo.split('/').pop()}`,...j.cmd]}
 export async function terminal(j){term.j=j;term.t=0;term.n0=0;term.img=null;pc.u.ruido.value=.6;term.lin=j?comandosDe(j):[];if(j)term.img=await foto(j).catch(()=>null)}
 let teclaT=0;const sueltas=[];
 export function pulsaTecla(i=1+Math.random()*52|0,ms=90){teclas[i]=1;sueltas.push([i,performance.now()+ms])}
@@ -47,7 +47,7 @@ function pintaPC(t,dt){x.fillStyle='#0E1326';x.fillRect(0,0,W,H);
   term.t+=dt;const cps=95,fs=30;x.textBaseline='alphabetic';x.font=`600 ${fs}px ${MONO}`;const cab=Math.floor((W-126)/x.measureText('m').width);
   let n=Math.max(0,(term.t-.3)*cps);const total=term.lin.reduce((a,l)=>a+l.length+6,0);const vis=Math.min(n,total);
   if(n<total&&(vis|0)!==term.n0){term.n0=vis|0;if(performance.now()>teclaT){teclaT=performance.now()+58;pulsaTecla();son.tecla()}}
-  let y=58;for(const l of term.lin){if(n<=0)break;x.fillStyle=COL.ambar;x.fillText('›',40,y);x.fillStyle=COL.hueso;const s=l.slice(0,n|0);let r='';const tr=[];for(let i=0;i<Math.max(1,s.length);i+=cab)tr.push(s.slice(i,i+cab));tr.forEach((q,i)=>{x.fillText(q,76,y);r=q;if(i<tr.length-1)y+=fs*1.3});if(n<l.length+6&&(t*2.4%1<.6||n<l.length)){x.fillStyle=COL.ambar;x.fillRect(80+x.measureText(r).width,y-fs*.78,fs*.55,fs)}n-=l.length+6;y+=fs*1.5}
+  let y=58;for(const l of term.lin){if(n<=0)break;x.fillStyle=COL.ambar;x.fillText('›',40,y);x.fillStyle=COL.hueso;const s=l.slice(0,n|0);let r='';const tr=[''];for(const w of s.split(/(?<=[ /])/)){if((tr.at(-1)+w).trimEnd().length>cab)tr.push('');tr[tr.length-1]+=w}tr.forEach((q,i)=>{x.fillText(q,76,y);r=q;if(i<tr.length-1)y+=fs*1.3});if(n<l.length+6&&(t*2.4%1<.6||n<l.length)){x.fillStyle=COL.ambar;x.fillRect(80+x.measureText(r).width,y-fs*.78,fs*.55,fs)}n-=l.length+6;y+=fs*1.5}
   if(term.img&&n>0){const q=lim((term.t-.3-total/cps)/.5),Y=y-fs*.6,h=H-Y-36,k=Math.min((W-80)/term.img.width,h/term.img.height),w=term.img.width*k,hh=term.img.height*k,X=40;const f=Math.ceil(q*24)/24;x.save();x.beginPath();x.rect(X,Y,w,hh*f);x.clip();x.drawImage(term.img,X,Y,w,hh);x.restore();if(f<1){x.fillStyle=COL.ambar;x.fillRect(X,Y+hh*f,w,4)}
     if(w<W-300){x.globalAlpha=q;x.fillStyle=COL.hueso;x.font='900 40px Archivo';envuelve(term.j.titulo,X+w+28,Y+36,W-X-w-66,42);x.globalAlpha=1}}}
 const envuelve=(s,X,Y,w,lh)=>{let l='';for(const p of s.split(' ')){if(x.measureText(l+p).width>w&&l){x.fillText(l,X,Y);l='';Y+=lh}l+=p+' '}x.fillText(l,X,Y)};

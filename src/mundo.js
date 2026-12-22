@@ -68,7 +68,7 @@ export const ave=new THREE.Group();{const m=new THREE.MeshBasicMaterial({colorWr
 export const entornos={};
 export async function cargar(av){const res=LIGERO?2048:(Q.has('ligero')||Q.has('b')?2048:Math.min(4096,R.capabilities.maxTextureSize));let h=0;const N=11,t=p=>p.then(x=>{av(++h/N);return x});
   const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const pm=new THREE.PMREMGenerator(R);const hdr=n=>new HDRLoader().loadAsync(B+`mundo/entorno-${n}.hdr`).then(x=>{const{width:w,height:h,data:d}=x.image,c=d.slice(),q=w/4;for(let y=0;y<h;y++)for(let i=0;i<w;i++){const a=(y*w+i)*4,b=(y*w+(i+q)%w)*4;d[a]=c[b];d[a+1]=c[b+1];d[a+2]=c[b+2]}x.mapping=THREE.EquirectangularReflectionMapping;const e=pm.fromEquirectangular(x).texture;x.dispose();return e});
-  const [d,f,l,e,mm,ma,mc,g,p,ed,en]=await Promise.all([t(tex(`dia-${res}.webp`,false)),t(tex(`flexo-${res}.webp`,false)),t(tex('letrero-2048.webp',false)),t(tex('extra-2048.webp',false)),t(tex('t_mesa.webp')),t(tex('t_abedul.webp')),t(tex('t_contra.webp')),t(L.loadAsync(B+'mundo/escena.glb')),t(L.loadAsync(B+'mundo/piezas.glb')),t(hdr('dia')),t(hdr('noche'))]);
+  const [d,f,l,e,mm,ma,mc,g,p,ed,en]=await Promise.all([t(tex(`dia-${res}.webp`,false)),t(tex('flexo-2048.webp',false)),t(tex('letrero-2048.webp',false)),t(tex('extra-2048.webp',false)),t(tex('t_mesa.webp')),t(tex('t_abedul.webp')),t(tex('t_contra.webp')),t(L.loadAsync(B+'mundo/escena.glb')),t(L.loadAsync(B+'mundo/piezas.glb')),t(hdr('dia')),t(hdr('noche'))]);
   U.uDia.value=d;U.uFlexo.value=f;U.uLetrero.value=l;U.uExtra.value=e;for(const x of[mm,ma,mc])x.wrapS=x.wrapT=THREE.RepeatWrapping;mapas.mesa=mm;mapas.abedul=ma;mapas.contrachapado=mc;entornos.dia=ed;entornos.noche=en;escena.environment=ed;
   const est=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh){let q=o,s=false;while(q){if(q.name==='estatico')s=true;q=q.parent}if(s)est.push(o)}});
   for(const o of est){const geo=o.geometry;geo.setAttribute('aTecla',geo.attributes.color);geo.deleteAttribute('color');o.material=fijo(o.material.name);o.castShadow=o.material.name!=='pared';o.receiveShadow=true;o.matrixAutoUpdate=false;o.updateMatrix()}
@@ -80,9 +80,9 @@ export async function cargar(av){const res=LIGERO?2048:(Q.has('ligero')||Q.has('
   luzYa()}
 
 const cd=new THREE.Color('#e9e2d2'),cn=new THREE.Color('#ffd7a0').multiplyScalar(5);
-export function luzYa(){const n=luz.noche,d=1-n;U.uP.value.set(d*ESC.dia,n*ESC.flexo*1.0,n*ESC.letrero*.8,0);
+export function luzYa(){const n=luz.intro?0:luz.noche,d=1-n;U.uP.value.set(d*ESC.dia,n*ESC.flexo*1.0,n*ESC.letrero*.8,0);
   const kT=luz.tele*mix(.30,.55,n)*ESC.tele*.55,kP=luz.pc*mix(.3,.55,n)*ESC.pc*.9;U.uT.value.set(luz.cTele.r,luz.cTele.g,luz.cTele.b).multiplyScalar(kT);U.uC.value.set(luz.cPc.r,luz.cPc.g,luz.cPc.b).multiplyScalar(kP);
-  sol.intensity=(luz.intro?2.3:4.7)*d;flexo.intensity=120*n;sol.visible=d>.01;flexo.visible=n>.01;
+  sol.intensity=(luz.intro?2.3:4.7)*d;flexo.intensity=100*n;sol.visible=d>.01;flexo.visible=n>.01;
   if(entornos.dia){escena.environment=n>.5?entornos.noche:entornos.dia;escena.environmentIntensity=mix(.25,1,Math.abs(n-.5)*2)*(n>.5?1.25:1);const ei=escena.environmentIntensity;for(const m of din){m.envMap=escena.environment;m.envMapIntensity=n>.5?ei*m.userData.kn:ei}}
   if(nodos.bombilla)nodos.bombilla.material.color.lerpColors(cd,cn,n)}
 let sombraHasta=0;export const pideSombra=(s=.1)=>{sombraHasta=Math.max(sombraHasta,performance.now()+s*1000)};

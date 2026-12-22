@@ -1,0 +1,31 @@
+# GAVILANBE
+
+El catálogo de juegos de [gavilanbe](https://github.com/gavilanbe) como un escritorio en 3D: los juegos web van en **cartucho** a la consola, los de terminal en **disquete** al PC y los que tienen versión táctil en **tarjeta** a la portátil. El fichero tiene nueve cajones, uno por modelo.
+
+```sh
+npm install
+npm run dev        # http://localhost:4410
+npm test           # recorrido completo en Chromium (con dev en marcha)
+npm run build
+```
+
+`?dia` / `?noche` fuerzan la luz, `?sinintro` salta el arranque y `#/ceba` abre un juego concreto.
+
+## Añadir un juego
+
+`npm run sync` compara el catálogo con los repos públicos y enseña lo que falta. `npm run sync -- --anadir` añade los que digan su modelo en la descripción («Hecho con Claude Opus 5.5»), graba su metraje para la tele y la portátil y saca la portada. Los repos que no son juegos van en `data/fuera.json`.
+
+- Táctil: añadirlo a `MOVIL` en `src/datos.js` (`v` vertical, `h` apaisado).
+- De terminal: sus órdenes en `data/comandos.json` y su captura en `public/thumbs/`.
+- Modelo nuevo: una entrada en `MODELOS`. Son nueve cajones; `ids` admite varios modelos en uno.
+
+## Cambiar el mundo
+
+`blender/escena.py` modela el escritorio y `blender/piezas.py` los cartuchos. La luz se hornea con Cycles en cinco grupos (día, flexo, letrero, tele y PC) que el sombreador mezcla en vivo: por eso cada juego tiñe la mesa.
+
+```sh
+blender -b -P blender/escena.py && blender -b blender/escena.blend -P blender/hornear.py -- preparar
+blender -b -P blender/piezas.py && ./tools/hornear.sh 4096 1024
+```
+
+El logo sale entero de `src/marca.js`; `node tools/marca.mjs` exporta los SVG y los iconos.

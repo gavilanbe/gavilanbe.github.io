@@ -37,16 +37,19 @@ export function plastico(m){if(pl[m.id])return pl[m.id];const o={color:m.c,rough
 const fund={};
 function fundir(n){if(fund[n])return fund[n];const por={};const raiz=piezas[n];raiz.updateMatrixWorld(true);const inv=raiz.matrixWorld.clone().invert();raiz.traverse(o=>{if(!o.isMesh)return;const g=new THREE.BufferGeometry();for(const a of['position','normal','uv']){const s=o.geometry.attributes[a];if(!s)continue;const k=s.itemSize,d=new Float32Array(s.count*k);for(let i=0;i<s.count;i++)for(let j=0;j<k;j++)d[i*k+j]=s.getComponent(i,j);g.setAttribute(a,new THREE.BufferAttribute(d,k))}if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.setIndex(o.geometry.index?new THREE.BufferAttribute(new Uint32Array(o.geometry.index.array),1):null);g.applyMatrix4(inv.clone().multiply(o.matrixWorld));(por[o.userData.mat]??=[]).push(g)});
   return fund[n]=Object.entries(por).map(([m,gs])=>({m,g:mergeGeometries(gs)}))}
-export const etis=new Set();export const luzEtiquetas=()=>{for(const m of etis)m.emissiveIntensity=.06+.5*luz.noche};
+export const etis=new Set();export const luzEtiquetas=()=>{for(const m of etis){m.emissiveIntensity=.05+.5*luz.noche;m.color.setScalar(.55+.45*luz.noche)}};
 const FMT={cartucho:[640,589,'consola'],disquete:[640,503,'pc'],tarjeta:[520,600,'portatil']};
 const vacia=new THREE.DataTexture(new Uint8Array([60,66,88,255]),1,1);vacia.colorSpace=THREE.SRGBColorSpace;vacia.needsUpdate=true;
-export const fotos={};export const foto=j=>fotos[j.id]??=new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=B+j.foto});
+export const fotos={};
+function arte(j){const c=document.createElement('canvas');c.width=640;c.height=400;const x=c.getContext('2d');x.fillStyle=COL.noche;x.fillRect(0,0,640,400);x.fillStyle=j.mod.c;for(let i=0;i<5;i++){x.beginPath();const y=i*84;x.moveTo(640,y);x.lineTo(300+i*46,y);x.lineTo(332+i*46,y+44);x.lineTo(640,y+44);x.fill()}
+  let s=96;const p=j.titulo.toUpperCase().split(' ');const f=()=>{x.font=`900 ${s}px Archivo`;x.fontStretch='expanded'};f();while(Math.max(...p.map(w=>x.measureText(w).width))>560)s-=3,f();x.lineJoin='round';x.lineWidth=22;x.strokeStyle=COL.noche;x.fillStyle=COL.hueso;p.forEach((w,i)=>{const y=372-(p.length-1-i)*s*.95;x.strokeText(w,36,y);x.fillText(w,36,y)});return c}
+export const foto=j=>fotos[j.id]??=j.arte?document.fonts.load('900 40px Archivo').then(()=>arte(j)):new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=B+j.foto});
 async function pintarEtiqueta(j,tipo,mat){const[w,h]=FMT[tipo];const img=await foto(j).catch(()=>null);await document.fonts.load('900 40px Archivo');const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const banda=tipo==='tarjeta'?150:138,H=h-banda;
   x.fillStyle=COL.noche;x.fillRect(0,0,w,h);if(img){const k=Math.max(w/img.width,H/img.height);x.imageSmoothingQuality='high';x.drawImage(img,(w-img.width*k)/2,(H-img.height*k)/2,img.width*k,img.height*k)}
   x.fillStyle=COL.hueso;x.fillRect(0,H,w,banda);x.fillStyle=j.mod.c;x.fillRect(0,H,w,12);
   x.fillStyle=COL.noche;x.textBaseline='alphabetic';let s=74;const tx=j.titulo.toUpperCase();const f=()=>{x.font=`900 ${s}px Archivo`;x.fontStretch='expanded'};f();while(x.measureText(tx).width>w-56&&s>26){s-=2;f()}x.fillText(tx,28,H+30+s*.74+(66-s*.74)/2-2);
   x.font='700 25px Archivo';x.fontStretch='normal';x.globalAlpha=.62;x.fillText(j.modelo,28,h-20);x.textAlign='right';x.fillText('GAVILANBE',w-28,h-20);
-  const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;mat.map=mat.emissiveMap=t;mat.color.set('#fff');mat.needsUpdate=true}
+  const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;mat.map=mat.emissiveMap=t;mat.needsUpdate=true}
 export function hacerFicha(j,tipo){const g=new THREE.Group();const et=new THREE.MeshStandardMaterial({map:vacia,roughness:.42,side:THREE.DoubleSide,emissive:'#fff',emissiveMap:vacia,emissiveIntensity:0});etis.add(et);for(const{m,g:ge}of fundir(tipo)){const q=new THREE.Mesh(ge,m==='plastico'?plastico(j.mod):m==='etiqueta'?et:material(m));q.castShadow=true;q.receiveShadow=m!=='etiqueta';g.add(q)}
   // en Blender miran a +z (arriba): aquí se levantan
   const i=new THREE.Group();i.rotation.x=Math.PI/2;i.add(...g.children);const f=new THREE.Group();f.add(i);f.userData={j,tipo,pintada:false,pintar(){if(this.pintada)return;this.pintada=true;pintarEtiqueta(j,tipo,et)}};return f}
