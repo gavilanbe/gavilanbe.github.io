@@ -17,15 +17,16 @@ export const aUI=(x,y,z=-DU,o=v)=>{const k=-z*2*T/tam.h;return o.set((x-tam.w/2)
 let balda,ranuraM;export function hacerBalda(){const m=paraUI(material('abedul',{}),1.05);balda=new THREE.Group();const c=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),m);c.receiveShadow=true;c.castShadow=true;const uv=c.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*3.2,uv.getY(i)*.16);const f=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),paraUI(material('contrachapado',{}),.35));f.material.color.set('#3a2412');ranuraM=f;balda.add(c,f);balda.userData.c=c;g.add(balda)}
 export function pasoEstante(dt,mx,my,t){const S=estante;S.pos.paso(dt);S.vis.paso(dt);const u=px(),e=sitio.alto*u/1.86,base=aUI(sitio.cx||tam.w/2,sitio.y).clone();base.y-=(1-S.vis.x)*sitio.alto*u*2.4;g.position.copy(base);g.visible=S.vis.x>.01||viejas.length>0;
   const an=tam.w*u*1.15,hb=Math.max(1,(tam.h-sitio.y+30)*u);balda.userData.c.scale.set(an,hb,1.5);balda.userData.c.position.set(tam.w/2*u-(sitio.cx||tam.w/2)*u,-hb/2+.06*e,0);ranuraM.scale.set(an,.02,.42*e);ranuraM.position.set(balda.userData.c.position.x,.055*e,-.02);
-  const R=min(11,tam.w*u/e/2/.98+1.6),vel=S.pos.v;
+  const R=min(9,tam.w*u/e/2/.98+1.6),vel=S.pos.v;
   S.juegos.forEach((j,i)=>{const c=clave(j,S.tipoDe(j));let f=S.fichas.get(c);const ix=f?f.userData.ix.x:i,d0=ix-S.pos.x;if(abs(d0)>R+1&&abs(i-S.pos.x)>R){if(f&&f!==S.fuera&&f!==S.mano?.f){suelta(f);S.fichas.delete(c)}return}
     if(!f){f=hacerFicha(j,S.tipoDe(j),true);Object.assign(f.userData,{i,ix:new Muelle(i,95,17),ent:new Muelle(0,110,14),y:new Muelle(0,260,17),bal:new Muelle(0,60,6.5),esp:min(.4,abs(i-S.i)*.04)});S.fichas.set(c,f);g.add(f)}
     const q=f.userData;if(abs(d0)<R-.6||i===S.i)q.pintar();q.ix.o=i;q.ix.paso(dt);if(f===S.fuera||f===S.mano?.f)return;if((performance.now()-S.t0)/1000>q.esp)q.ent.o=1;const n=q.ent.paso(dt);
-    const d=q.ix.x-S.pos.x,ad=abs(d),s=Math.sign(d),tj=q.tipo==='tarjeta',h0=tj?1.12:1.62,gap=tj?.80:1.04,k1=min(ad,1),x=s*(ad<1?ad*h0:h0+(ad-1)*gap),k=1-k1;
+    const d=q.ix.x-S.pos.x,ad=abs(d),s=Math.sign(d),tj=q.tipo==='tarjeta',h0=tj?1.16:1.66,gap=tj?.98:1.32,k1=min(ad,1),x=s*(ad<1?ad*h0:h0+(ad-1)*gap),k=1-k1;
     q.y.o=i===S.sobre&&i!==S.i?.24:0;q.y.paso(dt);q.bal.o=lim(vel*.02,-.22,.22);q.bal.v+=lim(vel,-9,9)*dt*(Math.random()*.4);q.bal.paso(dt);
     const es=e*mix(1,1.13,k)*(tj?1.34:1)*(q.tipo==='disquete'?1.05:1),alt=q.tipo==='cartucho'?.9:q.tipo==='disquete'?.775:.6;const tw=(1-lim(n))*-2.3;
-    f.position.set(x*e,alt*es+(k*.05+q.y.x)*e+tw*e+Math.max(0,n-1)*.5*e,-.12+k*.5-(ad>1?(ad-1)*.03:0));f.scale.setScalar(es);
-    f.rotation.set(-my*.1*k-.02-q.y.x*.25,-s*k1*.5+mx*.26*k,q.bal.x*(1-k*.3)+(1-lim(n))*.5*(i%2?1:-1))});
+    let ox=x*e,ov=0,oe=1,og=0;if(S.origen&&n<.999){const o=aUI(S.origen.x,S.origen.y,-DU,a);g.worldToLocal(o);const k=lim(n);ox=mix(o.x+s*.2*e,x*e,k);ov=mix(o.y-.7*e,0,k)-tw*e+Math.sin(k*Math.PI)*1.15*e;oe=mix(.42,1,k);og=(1-k)*(i%2?1.3:-1.3)}
+    f.position.set(ox,ov+alt*es+(k*.05+q.y.x)*e+tw*e+Math.max(0,n-1)*.5*e,-.12+k*.5-(ad>1?(ad-1)*.03:0));f.scale.setScalar(es*oe);
+    f.rotation.set(og*.8-my*.1*k-.02-q.y.x*.25,-s*k1*.36+mx*.26*k,q.bal.x*(1-k*.3)+(1-lim(n))*.5*(i%2?1:-1))});
   // la que llevas en la mano: cuelga del puntero y se balancea con su inercia
   const M=S.mano;if(M){const f=M.f,q=f.userData;aUI(M.x,M.y,-DU+1.6,a);g.worldToLocal(a);const ax=(a.x-f.position.x)*190-M.v.x*20,ay=(a.y-f.position.y)*190-M.v.y*20;M.v.x+=ax*dt;M.v.y+=ay*dt;f.position.x+=M.v.x*dt;f.position.y+=M.v.y*dt;f.position.z+=(1.6-f.position.z)*min(1,dt*12);const es=e*mix(1.1,M.iman?.86:1.0,M.k=min(1,(M.k||0)+dt*4));f.scale.setScalar(f.scale.x+(es*(q.tipo==='tarjeta'?1.25:1)-f.scale.x)*min(1,dt*10));
     M.rz.o=lim(-M.v.x*.034,-.6,.6);M.rx.o=lim(M.v.y*.03,-.5,.5);M.rz.paso(dt);M.rx.paso(dt);f.rotation.set(M.rx.x,M.v.x*.012,M.rz.x)}

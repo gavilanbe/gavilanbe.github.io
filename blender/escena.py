@@ -234,8 +234,8 @@ caja('mesa', (42, 9.6, .5), (0, .2, -.25), .14, 6, 'mesa')
 FRN = [('pc', -6.9, 5.7), ('todos', -.95, 5.7), ('consola', 5.0, 5.7), ('portatil', 10.4, 4.6)]
 caja('armazon', (41.4, .5, 4), (0, -3.6, -2.5), .02, 1, 'canto', fin=False)
 for n, x, w in FRN:
-    caja(f'frente_{n}', (w, .3, 3.6), (x, -4.0, -2.42), .06, 4, 'mesa')
-    A, As = abre()  # portaetiquetas de latón: el papel lo escribe la web
+    A, As = abre()  # el frente entero es un grupo: la web abre el cajón. El papel de la etiqueta también lo escribe ella
+    caja(f'frente_{n}', (w, .3, 3.6), (0, .18, -1.44), .06, 4, 'mesa')
     caja('pe', (2.9, .05, .86), (0, 0, 0), .02, 3, 'laton', fin=False)
     restar(bpy.data.objects['pe'], caja('peh', (2.66, .2, .62), (0, 0, 0), .02, 2, 'negro', fin=False), b=.008); bpy.data.objects['pe'].name = f'pe_{n}'
     for s in (-1, 1): cil(f'pes{n}{s}', .1, .05, (s*1.52, 0, 0), 'laton', .02, 24, rot=FR); tornillo((s*1.52, -.03, 0), FR, .05, 'laton')

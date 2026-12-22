@@ -15,6 +15,7 @@ npm run build
 
 `npm run sync` compara el catálogo con los repos públicos y enseña lo que falta. `npm run sync -- --anadir` añade los que digan su modelo en la descripción («Hecho con Claude Opus 5.5»), graba su metraje para la tele y la portátil y saca la portada. Los repos que no son juegos van en `data/fuera.json`.
 
+- Carátula: `node tools/caratulas.mjs <id>` la recorta de la portada o del metraje; sin fichero en `public/portadas/`, la web dibuja una.
 - Táctil: añadirlo a `MOVIL` en `src/datos.js` (`v` vertical, `h` apaisado).
 - De terminal: sus órdenes en `data/comandos.json` y su captura en `public/thumbs/`.
 - Modelo nuevo: una entrada en `MODELOS`. Son nueve cajones; `ids` admite varios modelos en uno.
