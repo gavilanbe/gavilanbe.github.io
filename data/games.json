@@ -514,6 +514,19 @@
   "model": "astra"
  },
  {
+  "name": "nahu-gavi-siesta",
+  "title": "🐆 NAHU&GAVI · El robo de la siesta",
+  "tagline": "Plataformas 3D. Una búha ha clavado el sol a las cuatro y se ha llevado las siestas del valle: un jaguar dormilón y un gavilán que no duerme van a por ellas.",
+  "type": "web",
+  "play": "https://gavilanbe.github.io/nahu-gavi-siesta/",
+  "repo": "https://github.com/gavilanbe/nahu-gavi-siesta",
+  "thumb": "thumbs/nahu-gavi-siesta.jpg",
+  "wip": false,
+  "kind": "juego",
+  "model": "opus-5.6",
+  "new": true
+ },
+ {
   "name": "nahugavi",
   "title": "🐆 NAHU & GAVI · El Ídolo del Sol",
   "tagline": "Un plataformas 3D de navegador, tributo a los clásicos coleccioneros de los 90.",
