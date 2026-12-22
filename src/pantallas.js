@@ -57,4 +57,4 @@ const pon=(n,c,v)=>{const o=nodos[n];if(!o)return;const m=led[n]??=(o.material=n
 export function pasoPantallas(dt,t,est){tele.paso(dt,t);pc.paso(dt,t);por.paso(dt,t);fr+=dt;if(pc.on&&fr>1/30){pintaPC(t,fr);fr=0;ct.needsUpdate=true}
   const ahora=performance.now();for(let i=sueltas.length;i--;)if(sueltas[i][1]<ahora){teclas[sueltas[i][0]]=0;sueltas.splice(i,1)}
   luz.tele=tele.u.enc.value*(1+.6*tele.u.ruido.value);luz.pc=pc.u.enc.value;luz.cTele.copy(tele.col);luz.cPc.copy(pc.col).lerp(new THREE.Color(.25,.3,.5),.4);
-  pon('con_led',est.dentro?ON:cR,est.dentro?1:.55);pon('pc_led',cPC,pc.on*(term.j&&term.t<3?(Math.sin(t*38)>0?1:.1):.6));pon('por_led',ON,por.on)}
+  pon('tv_led',cR,tele.on*.8);pon('con_led',est.dentro?ON:cR,est.dentro?1:.55);pon('pc_led',cPC,pc.on*(term.j&&term.t<3?(Math.sin(t*38)>0?1:.1):.6));pon('por_led',ON,por.on)}

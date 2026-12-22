@@ -24,7 +24,7 @@ def cielo(e, col):
 def flexo(e=9500):
     S = bpy.context.scene; l = bpy.data.lights.new('flexo', 'SPOT'); l.energy = e; l.color = (1, .78, .52); l.spot_size = math.radians(118); l.spot_blend = .55; l.shadow_soft_size = .25; o = link(bpy.data.objects.new('flexo', l)); o.location = Vector(S['lamp'])+Vector(S['ldir'])*.45; o.rotation_euler = Vector(S['ldir']).to_track_quat('-Z', 'Y').to_euler(); return o
 def letrero():  # tira de luz detrás de las letras
-    o = area('letrero', (-.6, 4.66, 7.05), (0, 1, 0), 14.2, 1.1, 1100, (1, .74, .46)); area('luna', (-7, -14, 8), (.42, 1, -.4), 9, 7, 520, (.42, .56, 1)); return o
+    o = area('letrero', (-.6, 4.82, 6.62), (0, 1, 0), 13.4, .9, 1000, (1, .74, .46)); area('luna', (-7, -14, 8), (.42, 1, -.4), 9, 7, 520, (.42, .56, 1)); return o
 def pant(n, e):
     o = bpy.data.objects[n]; c = o.matrix_world @ Vector((0, 0, .3)); d = o.matrix_world.to_3x3() @ Vector((0, 0, 1)); s = (4.2, 2.6) if n[0] == 't' else (3.2, 2.1); a = area('l_'+n, c, d, *s, e); a.rotation_euler = o.matrix_world.to_euler(); a.rotation_euler = (o.matrix_world.to_3x3() @ __import__('mathutils').Matrix.Rotation(math.pi, 3, 'X')).to_euler(); return a
 def cuarto():  # suelo, techo y paredes lejanas para que la luz rebote

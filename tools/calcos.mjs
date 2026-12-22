@@ -1,0 +1,30 @@
+// Serigrafía del escritorio: letras de teclas, escalas, pegatinas y chapas. → tmp/luz/calcos.png + calcos.json
+import {chromium} from 'playwright';import fs from 'fs';import {CARA,LETRAS,RENGLON,COL} from '../src/marca.js';
+const R=[],N=COL.noche,H=COL.hueso;const add=(n,w,h,svg)=>R.push({n,w,h,svg});const T=(x,y,s,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`;
+const cara=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${CARA.map((c,i)=>`<svg x="${i%3*106}" y="${(i/3|0)*106}" width="100" height="100"><rect width="100" height="100" fill="${c.f}"/>${c.c.map(([k,d])=>`<path fill="${k}" d="${d}"/>`).join('')}</svg>`).join('')}</g>`;
+const rot=(x,y,h,c)=>`<g fill="${c}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${h/100})">${RENGLON.map(r=>`<path transform="translate(${r.x})" d="${LETRAS[r.l][1]}"/>`).join('')}</g>`;
+// teclas
+const filas=[['Esc',...'1234567890',"'",'¡','⌫'],['⇥',...'QWERTYUIOP','`','+','Ç'],['⇪',...'ASDFGHJKLÑ','´','↵'],['⇧',...'ZXCVBNM',',','.','-','⇧'],['ctrl','alt','⌘','','⌘','alt','ctrl']];let k=1;
+for(const f of filas)for(const l of f){if(l){const c=l==='Esc'||'⇥⇪⇧⌫⌘ctrlalt'.includes(l)?H:N;add('t'+k,72,72,T(36,l.length>1?46:53,l.length>1?28:46,l,`text-anchor="middle" font-weight="700" fill="${c}"`))}k++}
+// escalas de los mandos
+const esc=(n,etq,mk)=>add(n,300,300,Array.from({length:mk.length},(_,i)=>{const a=(-135+i*270/(mk.length-1))*Math.PI/180,s=Math.sin(a),c=-Math.cos(a);return`<path d="M${150+s*96} ${150+c*96}L${150+s*108} ${150+c*108}" stroke="${H}" stroke-width="${mk[i]?5:3}"/>`+(mk[i]?T(150+s*127,150+c*127+9,25,mk[i],`text-anchor="middle" font-weight="800" fill="${H}"`):'')}).join('')+T(150,284,22,etq,`text-anchor="middle" font-weight="800" letter-spacing="2" fill="${H}"`));
+esc('canal','CANAL',['2','3','4','5','6','7','8','9','10','11','12','13']);esc('volumen','VOLUMEN',['0','','','','','5','','','','','10']);
+add('tvchapa',360,70,`<rect width="360" height="70" rx="8" fill="#c9ccd2"/><rect x="4" y="4" width="352" height="62" rx="6" fill="${N}"/>`+rot(20,22,26,H)+['#F2482B','#FFAE12','#A9D62F','#79C3F0'].map((c,i)=>`<rect x="${280+i*17}" y="21" width="13" height="28" fill="${c}"/>`).join(''));
+add('expulsar',150,40,T(75,28,24,'EXPULSAR',`text-anchor="middle" font-weight="800" letter-spacing="1" fill="${H}"`));add('encender',150,40,T(75,28,24,'ENCENDER',`text-anchor="middle" font-weight="800" letter-spacing="1" fill="${H}"`));
+for(const n of['1','2'])add('p'+n,40,40,T(20,31,32,n,`text-anchor="middle" font-weight="900" fill="${H}"`));
+add('ficha16',420,60,T(0,40,30,'SISTEMA DE CARTUCHOS',`font-weight="800" fill="${COL.ambar}"`));
+for(const[n,l,c]of[['ba','A',H],['bb','B',H],['mx','X',H],['my','Y',H],['mb','B',N],['ma','A',H]])add(n,60,60,T(30,45,44,l,`text-anchor="middle" font-weight="900" fill="${c}"`));
+add('selstart',300,40,T(75,29,24,'SELECT','text-anchor="middle" font-weight="800" fill="'+N+'"')+T(225,29,24,'START','text-anchor="middle" font-weight="800" fill="'+N+'"'));
+add('lente',420,46,T(210,33,24,'SONIDO ESTÉREO',`text-anchor="middle" font-weight="700" letter-spacing="4" fill="#aab4d6"`));
+add('da',60,60,T(30,45,44,'A:','text-anchor="middle" font-weight="800" fill="'+N+'"'));add('db',60,60,T(30,45,44,'B:','text-anchor="middle" font-weight="800" fill="'+N+'"'));
+add('pcchapa',330,64,`<rect width="330" height="64" rx="8" fill="#b9bdc6"/><rect x="4" y="4" width="322" height="56" rx="6" fill="${H}"/>`+rot(18,20,24,N)+['#F2482B','#FFAE12','#4A5F8F'].map((c,i)=>`<rect x="246" y="${14+i*13}" width="66" height="9" fill="${c}"/>`).join(''));
+add('garantia',200,120,`<rect width="200" height="120" rx="10" fill="${COL.ambar}"/><rect x="8" y="8" width="184" height="104" rx="6" fill="none" stroke="${N}" stroke-width="4"/>`+T(100,44,22,'REVISADO','text-anchor="middle" font-weight="900" fill="'+N+'"')+T(100,72,18,'Nº 0085','text-anchor="middle" font-weight="700" fill="'+N+'"')+`<path d="M34 86h132" stroke="${N}" stroke-width="3"/>`+T(100,104,14,'NO ABRIR','text-anchor="middle" font-weight="800" fill="'+N+'"'));
+add('reloj',512,512,Array.from({length:60},(_,i)=>{const a=i*Math.PI/30,s=Math.sin(a),c=-Math.cos(a),g=i%5===0;return`<path d="M${256+s*(g?212:226)} ${256+c*(g?212:226)}L${256+s*240} ${256+c*240}" stroke="${N}" stroke-width="${g?9:4}"/>`+(g?T(256+s*178,256+c*178+19,54,i/5||12,`text-anchor="middle" font-weight="800" fill="${N}"`):'')}).join('')+rot(196,322,17,N));
+add('tapete',480,520,`<g opacity=".96">${cara(100,110,.9)}</g>`);
+add('lomo1',420,56,T(12,40,31,'MANUAL DEL GAVILÁN','font-weight="900" fill="'+H+'"'));add('lomo2',420,56,T(12,40,31,'CIEN IDEAS DE JUEGO','font-weight="900" fill="'+H+'"'));add('lomo3',360,56,T(16,41,36,'CUADERNO Nº 9','font-weight="900" fill="'+N+'"'));
+add('pega',220,220,`<circle cx="110" cy="110" r="106" fill="${H}"/><circle cx="110" cy="110" r="98" fill="${COL.brasa}"/>${cara(52,52,.37)}`);
+// empaquetado por baldas
+const W=2048;let x=4,y=4,fila=0;R.sort((a,b)=>b.h-a.h);for(const r of R){if(x+r.w+6>W){x=4;y+=fila+6;fila=0}r.x=x;r.y=y;x+=r.w+6;fila=Math.max(fila,r.h)}const AL=1024;if(y+fila>AL)throw 'no cabe '+(y+fila);
+const f=fs.readFileSync('public/fuentes/archivo.woff2').toString('base64');const b=await chromium.launch();const p=await b.newPage({viewport:{width:W,height:AL},deviceScaleFactor:2});
+await p.setContent(`<style>@font-face{font-family:Archivo;src:url(data:font/woff2;base64,${f});font-weight:400 900;font-stretch:62% 125%}*{margin:0}text{font-family:Archivo,system-ui}svg{overflow:hidden}body>svg{position:absolute}</style>`+R.map(r=>`<svg style="left:${r.x}px;top:${r.y}px" width="${r.w}" height="${r.h}">${r.svg}</svg>`).join(''));
+await p.evaluate(()=>document.fonts.load('900 20px Archivo'));await p.waitForTimeout(300);fs.mkdirSync('tmp/luz',{recursive:true});await p.screenshot({path:'tmp/luz/calcos.png',omitBackground:true});fs.writeFileSync('blender/calcos.json',JSON.stringify(Object.fromEntries(R.map(r=>[r.n,[r.x/W,r.y/AL,r.w/W,r.h/AL,r.h/r.w]]))));await b.close();console.log(R.length,'calcos',y+fila);

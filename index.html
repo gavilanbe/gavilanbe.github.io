@@ -1,17 +1,18 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GAVILANBE</title>
 <meta name="description" content="Los juegos de Gavilanbe en un escritorio: consola, PC, portátil y un fichero de nueve cajones."><meta name="theme-color" content="#1C2340"><link rel="icon" href="%BASE_URL%marca.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png"><link rel="manifest" href="%BASE_URL%app.webmanifest"><meta property="og:title" content="GAVILANBE"><meta property="og:image" content="https://gavilanbe.github.io/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="%BASE_URL%fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/src/estilo.css"></head><body data-vista="carga">
-<canvas id="lienzo" aria-label="Escritorio con PC, fichero de juegos, consola y portátil"></canvas>
-<div id="velo"></div>
+<canvas id="lienzo" tabindex="-1" aria-label="Escritorio con PC, fichero de juegos, consola y portátil"></canvas>
 <div id="carga" aria-label="Cargando"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<button id="entrar" hidden>Entrar</button>
-<header id="barra"><button id="marca" aria-label="Volver al escritorio"></button><div id="util"><div id="mini" role="group" aria-label="Filtrar por modelo"></div><button id="buscar" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg></button><button id="luzb" aria-label="Día o noche"><svg viewBox="0 0 24 24"><path d="M6 13 9 4h6l3 9zM12 13v7M8.5 20h7"/></svg></button><button id="sonb" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.800a7.400 7.400 0 0 1 0 10.400"/><path class="off" d="m15.500 9.500 5 5m0-5-5 5"/></svg></button></div></header>
-<div id="rotulo" aria-hidden="true"></div>
-<nav id="muelle" aria-label="Aparatos"></nav>
-<section id="ficha" aria-live="polite"><div class="meta"><span id="modelo"></span><span id="cuenta"></span></div><h1 id="titulo"></h1><h2 id="sub"></h2><p id="texto"></p><div class="acc"><button id="jugar"></button><button id="cambio" class="sec"></button><a id="repo" class="sec" target="_blank" rel="noopener">GitHub</a></div><div id="qr"></div></section>
-<button id="ant" class="fl" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="sig" class="fl" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-<dialog id="busca"><input id="q" type="search" placeholder="Buscar juego" autocomplete="off" spellcheck="false"><div id="res"></div></dialog>
-<div id="juego" hidden><div id="marco"></div><button id="expulsar"><svg viewBox="0 0 24 24"><path d="m12 5 7 8H5zM5 17h14v2.500H5z"/></svg><span>Expulsar</span></button></div>
+<!-- La interfaz se dibuja en 3D; estos botones, transparentes, la hacen pulsable y accesible -->
+<button id="entrar" class="t intro" hidden>Entrar</button>
+<button id="marca" class="t ver">Volver al escritorio</button>
+<section id="ficha" class="oculto" aria-live="polite"><h1 id="titulo"></h1><span id="modelo"></span> <span id="cuenta"></span><p id="texto"></p></section>
+<button id="jugar" class="t ver"></button><button id="cambio" class="t ver"></button><a id="repo" class="t ver" target="_blank" rel="noopener">GitHub</a>
+<button id="ant" class="t ver ancho">Anterior</button><button id="sig" class="t ver ancho">Siguiente</button>
+<button id="buscar" class="t ver casa">Buscar</button><button id="luzb" class="t ver casa">Día o noche</button><button id="sonb" class="t ver casa">Sonido</button>
+<input id="q" type="text" inputmode="search" enterkeyhint="done" aria-label="Buscar juego" autocomplete="off" autocapitalize="off" spellcheck="false">
+<nav id="muelle" class="oculto" aria-label="Aparatos"></nav>
+<div id="juego" hidden><div id="marco"></div><button id="copia" class="t pc">Copiar comandos</button><a id="abre" class="t pc" target="_blank" rel="noopener">Abrir en GitHub</a><button id="expulsar"><svg viewBox="0 0 24 24"><path d="m12 5 7 8H5zM5 17h14v2.500H5z"/></svg><span>Expulsar</span></button></div>
 <div id="lista" class="oculto"></div>
 <noscript><p style="padding:2rem">Este escritorio necesita JavaScript. Los juegos están en <a href="https://github.com/gavilanbe">github.com/gavilanbe</a>.</p></noscript>
 <script type="module" src="/src/main.js"></script></body></html>

@@ -19,13 +19,20 @@ npm run build
 - De terminal: sus órdenes en `data/comandos.json` y su captura en `public/thumbs/`.
 - Modelo nuevo: una entrada en `MODELOS`. Son nueve cajones; `ids` admite varios modelos en uno.
 
+## Cómo está hecho
+
+- `src/mundo.js` motor: luz horneada en cinco grupos que se mezclan en vivo, profundidad de campo y aparatos que botan (`bota`, `golpeMesa`).
+- `src/ui.js` la interfaz: teclas, ficha y regla son objetos 3D maquetados en píxeles. Los botones del HTML van encima, transparentes, para el teclado y los lectores de pantalla.
+- `src/estante.js` la balda y lo que llevas en la mano · `src/gavilan.js` el gavilán · `src/main.js` el recorrido.
+
 ## Cambiar el mundo
 
-`blender/escena.py` modela el escritorio y `blender/piezas.py` los cartuchos. La luz se hornea con Cycles en cinco grupos (día, flexo, letrero, tele y PC) que el sombreador mezcla en vivo: por eso cada juego tiñe la mesa.
+`blender/escena.py` modela el escritorio, `blender/piezas.py` cartucho, disquete y tarjeta, y `blender/gavilan.py` el personaje. Las serigrafías salen de `tools/calcos.mjs`.
 
 ```sh
-blender -b -P blender/escena.py && blender -b blender/escena.blend -P blender/hornear.py -- preparar
-blender -b -P blender/piezas.py && ./tools/hornear.sh 4096 1024
+node tools/calcos.mjs
+for f in escena piezas gavilan; do blender -b -P blender/$f.py; done
+./tools/hornear.sh 4096 768      # hornea la luz y lo empaqueta todo en public/mundo
 ```
 
-El logo sale entero de `src/marca.js`; `node tools/marca.mjs` exporta los SVG y los iconos.
+El logo sale entero de `src/marca.js`; `node tools/marca.mjs` exporta los SVG y los iconos. Maderas y yeso: [Poly Haven](https://polyhaven.com), CC0.

@@ -10,3 +10,6 @@ const vivas=new Set();
 export const anim=(s,f,e=E.entrasale)=>new Promise(r=>{const a={t:0,s,f,e,r};vivas.add(a);f(e(0),0)});
 export const espera=s=>anim(s,()=>{},E.lin);
 export function avanzar(dt){for(const a of[...vivas]){a.t=min(a.s,a.t+dt);a.f(a.e(a.s?a.t/a.s:1),a.t);if(a.t>=a.s){vivas.delete(a);a.r()}}}
+
+// Pausa de impacto: el mundo casi se para un instante
+export const tiempo={lento:0};
