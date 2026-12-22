@@ -2,7 +2,7 @@
 :root{--noche:#1C2340;--hueso:#F3E9D8;--ambar:#FFAE12;--brasa:#F2482B;--sbn:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#EBDDC4;color:var(--hueso);font:500 16px/1.45 Archivo,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none}[hidden]{display:none!important}.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#lienzo{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}.agarra,.agarra *{cursor:grabbing!important}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0}[data-vista=carga] #lienzo{opacity:0}.agarra,.agarra *{cursor:grabbing!important}
 /* zonas pulsables sobre las teclas 3D */
 .t{position:fixed;padding:0;color:transparent;overflow:hidden;white-space:nowrap;border-radius:14px;touch-action:manipulation;-webkit-touch-callout:none}.t:focus{outline:0}.t:focus-visible{outline:3px solid var(--ambar);outline-offset:5px}.t:disabled{cursor:not-allowed}
 .t.ver,.t.casa{visibility:hidden}[data-vista=ver] .t.ver,[data-vista=casa] .t.casa{visibility:visible}@media(max-aspect-ratio:8/10){.t.ancho{display:none}}

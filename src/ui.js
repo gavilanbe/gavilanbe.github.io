@@ -38,9 +38,9 @@ function dibuja(j,W,H,op){const r=dpr()*1.35,[c,x]=lz(Math.ceil(W*r),Math.ceil(H
   x.fillStyle=COL.brasa;x.fillRect(0,y1+(ch?8:11),W,2);
   // título
   let s=ch?33:50;const caben=ch?1:2,ws=W-m*2;let ls;for(;s>17;s-=1){letra(x,s,900);x.letterSpacing='-0.02em';ls=parte(x,j.titulo,ws);if(ls.length<=caben&&ls.every(l=>x.measureText(l).width<=ws))break}let y=y1+(ch?18:26)+s*.76;x.fillStyle=COL.noche;ls.forEach((l,i)=>{x.fillText(l,m-1,y);if(i<ls.length-1)y+=s*.92});x.letterSpacing='0px';
-  if(j.sub){letra(x,ch?14.5:18,720,'normal');x.fillStyle='#3d4a78';y+=ch?21:28;x.fillText(parte(x,j.sub,ws)[0],m,y)}
+  if(j.sub&&y+(ch?21:28)<H-8){letra(x,ch?14.5:18,720,'normal');x.fillStyle='#3d4a78';y+=ch?21:28;x.fillText(parte(x,j.sub,ws)[0],m,y)}
   // texto sobre renglones azules
-  const qr=op.qr?98:0,fs=ch?15:16.5,lh=ch?23:26;letra(x,fs,500,'normal');const an=ws-(qr?qr+18:0);y+=ch?15:20;const max_=Math.max(1,Math.floor((H-(ch?10:16)-y)/lh)),fe=op.fechas||[];const mt=fe.length&&max_>2?max_-1:max_;let ts=parte(x,j.texto,an);if(ts.length>mt){ts=ts.slice(0,mt);let u=ts.at(-1);while(x.measureText(u+'…').width>an)u=u.replace(/\s?\S+$/,'');ts[mt-1]=u.replace(/[,.;:]$/,'')+'…'}
+  const qr=op.qr&&H>172?98:0,fs=ch?15:16.5,lh=ch?23:26;letra(x,fs,500,'normal');const an=ws-(qr?qr+18:0);y+=ch?15:20;const max_=Math.max(0,Math.floor((H-(ch?10:16)-y)/lh)),fe=op.fechas||[];const mt=fe.length&&max_>2?max_-1:max_;let ts=parte(x,j.texto,an);if(!mt)ts=[];else if(ts.length>mt){ts=ts.slice(0,mt);let u=ts.at(-1);while(x.measureText(u+'…').width>an)u=u.replace(/\s?\S+$/,'');ts[mt-1]=u.replace(/[,.;:]$/,'')+'…'}
   for(let i=0;i<max_;i++){const b=y+lh*(i+1);x.fillStyle='#9fb6d455';x.fillRect(0,b,W,1);if(ts[i]){x.fillStyle='#262d4e';x.fillText(ts[i],m,b-6.5)}}
   // cada partida deja su fecha estampada, como en la ficha de una biblioteca
   if(mt<max_){const an2=ch?72:86,cab=Math.min(fe.length,Math.floor((an+4)/an2));fe.slice(-cab).forEach((f,i)=>{const h=(f.charCodeAt(0)*7+i*13)%9;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=.86;letra(x,ch?14:16.5,850,'semi-expanded');x.translate(m+i*an2,y+lh*mt+lh-6+(h%3-1));x.rotate((h-4)*.014);x.fillStyle=i%3===1?'#3d4a78':COL.brasa;x.fillText(f,0,0);x.restore()})}

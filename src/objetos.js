@@ -54,7 +54,7 @@ async function pintarEtiqueta(j,tipo,mat){const[w,h]=FMT[tipo];const img=await c
   x.fillStyle=COL.noche;x.textBaseline='alphabetic';let s=74;const tx=j.titulo.toUpperCase();const f=()=>{x.font=`900 ${s}px Archivo`;x.fontStretch='expanded'};f();while(x.measureText(tx).width>w-56&&s>26){s-=2;f()}x.fillText(tx,28,H+30+s*.74+(66-s*.74)/2-2);
   x.font='700 25px Archivo';x.fontStretch='normal';x.globalAlpha=.85;x.fillText(j.modelo,28,h-20);x.textAlign='right';x.fillText('GAVILANBE',w-28,h-20);
   const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;mat.map=t;mat.needsUpdate=true}
-export function hacerFicha(j,tipo){const g=new THREE.Group();const et=paraUI(new THREE.MeshStandardMaterial({map:vacia,roughness:.38,side:THREE.DoubleSide}),.9);etis.add(et);for(const{m,g:ge}of fundir(tipo)){const q=new THREE.Mesh(ge,m==='plastico'?plasticoUI(j.mod):m==='plastico2'?plasticoUI(j.mod,1):m==='etiqueta'?et:matUI(m));q.castShadow=true;q.receiveShadow=m!=='etiqueta';g.add(q)}
+export function hacerFicha(j,tipo){const g=new THREE.Group();const et=paraUI(new THREE.MeshStandardMaterial({map:vacia,roughness:.38,side:THREE.DoubleSide}),.9);etis.add(et);for(const{m,g:ge}of fundir(tipo)){const q=new THREE.Mesh(ge,m==='plastico'?plasticoUI(j.mod):m==='plastico2'?plasticoUI(j.mod,1):m==='etiqueta'?et:matUI(m));q.castShadow=m.startsWith('plastico')||m==='cromo';q.receiveShadow=m!=='etiqueta';g.add(q)}
   // en Blender miran a +z (arriba): aquí se levantan
   const i=new THREE.Group();i.rotation.x=Math.PI/2;i.add(...g.children);const f=new THREE.Group();f.add(i);f.userData={j,tipo,pintada:false,pintar(){if(this.pintada)return;this.pintada=true;pintarEtiqueta(j,tipo,et)}};return f}
 

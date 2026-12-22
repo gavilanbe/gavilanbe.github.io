@@ -54,7 +54,7 @@ const envuelve=(s,X,Y,w,lh)=>{let l='';for(const p of s.split(' ')){if(x.measure
 export function hacerPantallas(){tele=new Pantalla('tv_pantalla',1,210);pc=new Pantalla('pc_pantalla',1,228);por=new Pantalla('por_pantalla',0,300);ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;ct.generateMipmaps=false;ct.minFilter=THREE.LinearFilter;pc.lienzo(ct,cv)}
 let fr=0;const ON=new THREE.Color('#A9D62F').multiplyScalar(2.2);const led={};
 const pon=(n,c,v)=>{const o=nodos[n];if(!o)return;const m=led[n]??=(o.material=new THREE.MeshBasicMaterial({color:'#14161f'}));m.color.set('#14161f').lerp(c,v)};const cPC=new THREE.Color('#FFAA10').multiplyScalar(2),cR=new THREE.Color('#FF4B2B').multiplyScalar(2.2);
-export function pasoPantallas(dt,t,est){tele.paso(dt,t);pc.paso(dt,t);por.paso(dt,t);fr+=dt;if(pc.on&&fr>1/30){pintaPC(t,fr);fr=0;ct.needsUpdate=true}
+export function pasoPantallas(dt,t,est){tele.paso(dt,t);pc.paso(dt,t);por.paso(dt,t);fr+=dt;if(pc.on&&fr>1/30&&(est.v!=='ver'||est.ap==='pc')){pintaPC(t,fr);fr=0;ct.needsUpdate=true}
   const ahora=performance.now();for(let i=sueltas.length;i--;)if(sueltas[i][1]<ahora){teclas[sueltas[i][0]]=0;sueltas.splice(i,1)}
   luz.tele=tele.u.enc.value*(1+.6*tele.u.ruido.value);luz.pc=pc.u.enc.value;luz.cTele.copy(tele.col);luz.cPc.copy(pc.col).lerp(new THREE.Color(.25,.3,.5),.4);
   pon('tv_led',cR,tele.on*.8);pon('con_led',est.dentro?ON:cR,est.dentro?1:.55);pon('pc_led',cPC,pc.on*(term.j&&term.t<3?(Math.sin(t*38)>0?1:.1):.6));pon('por_led',ON,por.on)}

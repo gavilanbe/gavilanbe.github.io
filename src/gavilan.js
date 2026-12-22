@@ -1,5 +1,5 @@
 // El gavilán: vive en el escritorio, mira lo que haces y te lleva los cartuchos.
-import * as THREE from 'three';import {nodos,escena,pideSombra,bota,grupos} from './mundo.js';import {Muelle,lim,mix,E,anim,espera,PI,sin,cos,abs} from './util.js';import {son} from './sonido.js';import {plumas} from './efectos.js';
+import * as THREE from 'three';import {LIGERO,nodos,escena,pideSombra,bota,grupos} from './mundo.js';import {Muelle,lim,mix,E,anim,espera,PI,sin,cos,abs} from './util.js';import {son} from './sonido.js';import {plumas} from './efectos.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);let N={};
 export const g={listo:false,pos:V(),dir:0,percha:'fichero',vuela:false,garra:null,dormido:0,humor:0,talla:1.3};
 const m={sq:new Muelle(0,330,14),yaw:new Muelle(0,95,14),pit:new Muelle(0,95,14),rol:new Muelle(0,80,11),ala:new Muelle(0,150,17),cola:new Muelle(0,120,10),ceja:new Muelle(0,190,15),pico:new Muelle(0,420,22),gir:new Muelle(0,70,13),inc:new Muelle(0,80,13),ojo:new Muelle(1,500,34),pata:new Muelle(0,120,14)};
@@ -44,4 +44,4 @@ export function paso(dt,t,mx,my,activo){if(!g.listo||!N.r.visible)return;quieto+
   N.t.rotation.x=.12+al*.75+m.cola.x*.3+cos(fase)*.12*bate;N.cola.forEach((p,i)=>p.rotation.z=(i-1)*(.16+al*.34+abs(m.cola.x)*.2));
   const pa=m.pata.x;for(const f of[N.fD,N.fI]){f.rotation.x=g.garra?pa*.15:pa*.85;f.position.y=f.userData.p.y}if(!g.vuela&&pa>.3&&!g.garra)N.fI.rotation.x=0;
   if(g.garra){g.garra.position.copy(N.r.position).add(w.set(0,g.garra.userData.colgar??-.95,.05));q.setFromEuler(new THREE.Euler(m.inc.x*.35-m.gir.v*.02,m.gir.x*.5,sin(fase*.5)*.035-m.gir.v*.045));g.garra.quaternion.copy(q).multiply(g.garra.userData.qg)}
-  if(g.vuela||abs(m.sq.v)>.12||abs(m.yaw.v)>.12||abs(m.ala.v)>.1)pideSombra(.05)}
+  if(g.vuela||(LIGERO?abs(m.sq.v)>.6:abs(m.sq.v)>.12||abs(m.yaw.v)>.12||abs(m.ala.v)>.1))pideSombra(.05)}

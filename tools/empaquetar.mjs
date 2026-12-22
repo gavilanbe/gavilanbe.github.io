@@ -9,4 +9,4 @@ for(const m of['escena','piezas','gavilan'])execFileSync('npx',['gltf-transform'
 for(const f of fs.readdirSync(O))console.log(f,(fs.statSync(O+f).size/1024|0)+' KB');
 
 // El yeso, casi liso: solo una mancha leve
-await sharp(T+'t_yeso.png').linear(.34,118).webp({quality:82}).toFile(O+'t_yeso.webp');
+await sharp(T+'t_yeso.png').resize(1024,1024).linear(.34,118).webp({quality:82}).toFile(O+'t_yeso.webp');
