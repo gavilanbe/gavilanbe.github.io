@@ -1,0 +1,8 @@
+// Exporta la marca: node tools/marca.mjs
+import fs from 'fs';import sharp from 'sharp';import {CARA,RENGLON,LETRAS,COL} from '../src/marca.js';
+const cara=(r=9)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 312">`+CARA.map((t,i)=>`<svg x="${i%3*106}" y="${(i/3|0)*106}" width="100" height="100" viewBox="0 0 100 100"><clipPath id="c${i}"><rect width="100" height="100" rx="${r}"/></clipPath><g clip-path="url(#c${i})"><rect width="100" height="100" fill="${t.f}"/>${t.c.map(([k,d])=>`<path fill="${k}" d="${d}"/>`).join('')}</g></svg>`).join('')+'</svg>';
+const rot=c=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${RENGLON.ancho} 100" fill="${c}" fill-rule="evenodd">${RENGLON.map(r=>`<path transform="translate(${r.x})" d="${LETRAS[r.l][1]}"/>`).join('')}</svg>`;
+fs.mkdirSync('public/logo',{recursive:true});fs.writeFileSync('public/marca.svg',cara());fs.writeFileSync('public/logo/gavilan.svg',cara());fs.writeFileSync('public/logo/gavilanbe-noche.svg',rot(COL.noche));fs.writeFileSync('public/logo/gavilanbe-hueso.svg',rot(COL.hueso));
+const icono=async(n,s,m)=>sharp({create:{width:s,height:s,channels:4,background:COL.ambar}}).composite([{input:await sharp(Buffer.from(cara()),{density:300}).resize(Math.round(s*m)).png().toBuffer()}]).png().toFile(n);
+await icono('public/apple-touch-icon.png',180,.72);await icono('public/logo/icono-512.png',512,.68);await icono('public/logo/icono-192.png',192,.72);
+fs.writeFileSync('public/app.webmanifest',JSON.stringify({name:'GAVILANBE',short_name:'GAVILANBE',lang:'es',start_url:'/',display:'standalone',background_color:'#F3E9D8',theme_color:'#1C2340',icons:[192,512].map(s=>({src:`/logo/icono-${s}.png`,sizes:`${s}x${s}`,type:'image/png',purpose:'any maskable'}))}));
