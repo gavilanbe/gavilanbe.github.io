@@ -527,6 +527,19 @@
   "model": "astra"
  },
  {
+  "name": "mambolas",
+  "title": "🪙 Mámbolas · La moneda de canto",
+  "tagline": "JRPG de píxel al estilo Game Boy Advance. Tres amigos de treinta años lo deciden todo con una moneda, hasta que una noche cae de canto y cada uno despierta en otro mundo.",
+  "type": "web",
+  "play": "https://gavilanbe.github.io/mambolas/",
+  "repo": "https://github.com/gavilanbe/mambolas",
+  "thumb": "thumbs/mambolas.jpg",
+  "wip": false,
+  "kind": "juego",
+  "model": "opus-5.6",
+  "new": true
+ },
+ {
   "name": "nahu-gavi-siesta",
   "title": "🐆 NAHU&GAVI · El robo de la siesta",
   "tagline": "Plataformas 3D. Una búha ha clavado el sol a las cuatro y se ha llevado las siestas del valle: un jaguar dormilón y un gavilán que no duerme van a por ellas.",
